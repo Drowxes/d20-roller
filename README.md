@@ -35,9 +35,13 @@ role-playing games and tactical RPGs.
 Version 0.1
 
 Open `index.html` in a browser or use a private cloud preview.
-Choose **Roll D20** to roll. Space also works when the page or roll button
-has focus. The five most recent results appear newest first and reset on
-refresh. Sound starts muted.
+Click the crystal or **Roll D20**. Press Space to roll when the page or a
+roll control has focus. Tab to Sound or Clear and press Space to activate it.
+
+The newest roll is highlighted on the left. **Clear** resets the count and
+history, as does refreshing the page. Sound starts muted. The browser saves
+your sound preference if local storage is available. Turn on reduced motion
+in your device settings to disable the animated effects.
 
 The page uses no external libraries or network services. The pixel-art
 landscape was created with OpenAI image generation.
@@ -46,12 +50,18 @@ landscape was created with OpenAI image generation.
 
 - `index.html` defines the controls and draws the die.
 - `style.css` styles the scene and adapts it to different screen sizes.
-- `script.js` generates a result from 1 through 20 and updates the page.
+- `dice.js` generates results from 1 through 20 and tracks the session.
+- `script.js` connects the controls, display, sound and animation.
 
 ## Quick test
 
 Roll six times. Check that every result is between 1 and 20 and that
 the first history slot matches the die. Only five results should remain.
+Check that the counter shows six rolls. Clear the history and roll again.
+The counter should now show one roll.
+
+For automated tests, run `node --test dice.test.js` in a cloud terminal
+with Node.js 20 or newer. No packages are required.
 
 ## Roadmap
 
