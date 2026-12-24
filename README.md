@@ -1,87 +1,52 @@
-# 🎲 D20 Roller
+# D20 Roller
 
-A browser-based fantasy dice roller designed for tabletop
-role-playing games and tactical RPGs.
+Roll a twenty-sided crystal die against a moonlit castle backdrop. The newest result lights up in gold, and the last five rolls stay visible so you can check a streak without interrupting play.
 
-## Project Objectives
+![D20 Roller showing a roll of six, a gold roll button and five recent results against a pixel-art castle landscape](docs/preview.webp)
 
-- Create an interactive dice rolling application.
-- Learn the fundamentals of web development.
-- Develop reusable mechanics for a future tactical RPG.
-- Practice version control and software development.
+[First Light · v0.1.0](https://github.com/Drowxes/d20-roller/releases/tag/v0.1.0) · [Dice logic](dice.js) · [Tests](dice.test.js)
 
-## Planned Features
+## Play
 
-- [x] D20 dice rolling
-- [ ] Critical hits and failures
-- [x] Fantasy-themed user interface
-- [x] Dice rolling animations
-- [x] Sound effects
-- [ ] Multiple dice types
-- [ ] Advantage and disadvantage
-- [ ] Dice modifiers
-- [x] Roll history
-- [ ] Statistics dashboard
-- [x] Mobile compatibility
+1. Open the [v0.1.0 release](https://github.com/Drowxes/d20-roller/releases/tag/v0.1.0), choose **Source code (zip)** and extract the folder.
+2. Open `index.html` in a modern browser. Keep the files together so the page can load the art, styles and scripts.
+3. Tap the crystal or **Roll D20**. Each roll gives a whole number from 1 to 20.
 
-## Technologies
+The app runs offline with no build step, accounts or external libraries.
 
-- HTML
-- CSS
-- JavaScript
+| Control | What it does |
+| --- | --- |
+| **Space** | Rolls when the page or either roll control has focus. Use **Tab** to reach other buttons and **Space** to activate them. |
+| **Sound** | Turns roll sounds on or off. Sound starts muted. The browser remembers your choice when local storage is available. |
+| **Clear** | Resets the die, roll count and history. Refreshing also starts a new session. |
 
-## Development Status
-
-Version 0.1
-
-Open `index.html` in a browser or use a private cloud preview.
-Click the crystal or **Roll D20**. Press Space to roll when the page or a
-roll control has focus. Tab to Sound or Clear and press Space to activate it.
-
-The newest roll is highlighted on the left. **Clear** resets the count and
-history, as does refreshing the page. Sound starts muted. The browser saves
-your sound preference if local storage is available. Turn on reduced motion
-in your device settings to disable the animated effects.
-
-The page uses no external libraries or network services. The pixel-art
-landscape was created with OpenAI image generation.
+The newest roll appears on the left. The counter includes every roll since the last reset. The interface follows your device’s reduced motion preference.
 
 ## How it works
 
-- `index.html` defines the controls and draws the die.
-- `style.css` styles the scene and adapts it to different screen sizes.
-- `dice.js` generates results from 1 through 20 and tracks the session.
-- `script.js` connects the controls, display, sound and animation.
+I built D20 Roller to learn web development and explore dice mechanics for a tactical RPG. The game rules live in [dice.js](dice.js) so they can be tested independently of the artwork and animations.
 
-## Quick test
+- [index.html](index.html) defines the controls and draws the crystal using SVG.
+- [style.css](style.css) adapts the scene to desktop and mobile screens.
+- [script.js](script.js) connects each roll to the display, motion and sound.
 
-Roll six times. Check that every result is between 1 and 20 and that
-the first history slot matches the die. Only five results should remain.
-Check that the counter shows six rolls. Clear the history and roll again.
-The counter should now show one roll.
+The pixel-art landscape was created with OpenAI image generation.
 
-For automated tests, run `node --test dice.test.js` in a cloud terminal
-with Node.js 20 or newer. No packages are required.
+## Test the roller
+
+Roll six times. The counter should show six rolls while the history shows the latest five. Select **Clear**, roll again and check that the counter starts at one.
+
+To test the rules with Node.js 20 or newer, run the following from the project folder. No packages are required.
+
+```sh
+node --test dice.test.js
+```
+
+The tests cover all 20 faces, repeated results, history order and resets.
 
 ## Roadmap
 
-- [x] v0.1 - Basic dice roller
-- [ ] v0.2 - Critical hits and failures
-- [ ] v0.3 - Refine fantasy interface
-- [ ] v0.4 - Expand animations and sound
-- [ ] v0.5 - Multiple dice types
-- [ ] v1.0 - Full release
-
-## Long-Term Vision
-
-This project is the first building block of a larger
-turn-based tactical fantasy RPG.
-
-## Learning Objectives
-
-- Programming fundamentals
-- Game mechanics
-- User interface design
-- Probability and randomness
-- Git and GitHub
-- Software testing
+- [x] Single D20, roll history, sound and mobile controls
+- [ ] Natural 1 and 20 indicators, plus roll modifiers
+- [ ] Advantage and disadvantage
+- [ ] Additional dice types and roll statistics
