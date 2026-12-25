@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
+
+- Choose Normal, Advantage or Disadvantage. Only the kept die can trigger a natural result.
+- Animate both dice and show the kept and discarded faces in history.
+- Check all 400 ordered pairs in each two-die mode.
+
+## 0.2.0
 
 - Add a modifier from −20 to +20 with a reset button.
 - Show the die face, total and calculation separately.

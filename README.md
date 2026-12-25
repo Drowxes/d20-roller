@@ -4,13 +4,19 @@ Roll a twenty-sided crystal die against a moonlit castle backdrop. The newest re
 
 ![D20 Roller showing a natural 20 success, a gold roll button and five recent results against a pixel-art castle landscape](docs/preview.webp)
 
-[First Light · v0.1.0](https://github.com/Drowxes/d20-roller/releases/tag/v0.1.0) · [Dice logic](dice.js) · [Tests](dice.test.js)
+[Latest release](https://github.com/Drowxes/d20-roller/releases/latest) · [Dice logic](dice.js) · [Tests](dice.test.js)
 
 ## Play
 
 1. On the branch you want to try, choose **Code → Download ZIP** and extract the folder. The earlier First Light release does not include modifiers.
 2. Open `index.html` in a modern browser. Keep the files together so the page can load the art, styles and scripts.
 3. Tap the crystal or **Roll D20**. Each roll gives a whole number from 1 to 20.
+
+### Roll modes · v0.3.0
+
+**Normal** rolls one die. **Advantage** (↑) keeps the higher of two dice. **Disadvantage** (↓) keeps the lower. The kept die glows and the discarded number is crossed out in history. A tie keeps the first die. Each pair counts as one roll.
+
+Only the kept face determines natural success or failure. With Advantage, rolling 1 and 17 with a +3 modifier gives a regular total of 20. Switching modes keeps your history and modifier. **Clear** keeps the selected mode.
 
 ### Modifiers and natural rolls · v0.2.0
 
@@ -61,5 +67,5 @@ The tests cover all 20 faces, repeated results, history order, modifiers, natura
 
 - [x] Single D20, roll history, sound and mobile controls
 - [x] Natural 1 and 20 indicators, plus roll modifiers
-- [ ] Advantage and disadvantage
+- [x] Advantage and disadvantage
 - [ ] Additional dice types and roll statistics

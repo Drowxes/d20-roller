@@ -58,7 +58,7 @@ h1 {
   container-type:inline-size;
 }
 #die svg { display:block; width:100% }
-#number {
+.number {
   position:absolute;
   top:53%;
   left:50%;
@@ -129,7 +129,7 @@ li:first-child:not(:empty) {
 @media (prefers-reduced-motion:no-preference) {
   .sky i { animation:twinkle 4s ease-in-out infinite alternate }
   .sky i:nth-child(3n) { animation:drift 7s ease-in-out infinite }
-  #die svg, #number { animation:float 5s ease-in-out infinite alternate }
+  #die svg, .number { animation:float 5s ease-in-out infinite alternate }
 }
 @keyframes twinkle { from { opacity:.12 } to { opacity:.95 } }
 @keyframes drift {
@@ -148,8 +148,8 @@ li:first-child:not(:empty) {
 li small { font:clamp(10px,3vw,12px) system-ui; color:inherit }
 li[data-face] { border-bottom:3px solid #ffbc4c }
 li[data-face="1"] { border-bottom-color:#ff7676 }
-#die[data-face="20"] svg { filter:hue-rotate(198deg) saturate(1.45) }
-#die[data-face="1"] svg { filter:hue-rotate(150deg) }
+.crystal[data-face="20"] svg { filter:hue-rotate(198deg) saturate(1.45) }
+.crystal[data-face="1"] svg { filter:hue-rotate(150deg) }
 #result {
   width:fit-content;
   margin:0 auto;
@@ -270,4 +270,55 @@ li[data-face] small { font:600 10px system-ui; letter-spacing:0; text-transform:
   .channel { grid-template-columns:124px 54px 1fr 52px; gap:10px; margin-top:4px }
   .channel span { grid-area:1 / 4 }
   .channel input { grid-area:1 / 3 }
+}
+
+.modes {
+  display:flex; width:min(96vw,370px); margin:10px auto 4px; padding:3px;
+  border:1px solid #d1aa75; border-radius:9px; background:#0b0b2ceb;
+}
+.modes button {
+  flex:auto; padding:0 4px; min-height:36px; border:0; border-radius:5px;
+  font:bold clamp(13px,3.9vw,16px) Georgia,serif; color:#eee6ff; background:transparent;
+}
+.modes button[aria-pressed=false]:hover { background:#33315f }
+.modes [aria-pressed=true] { color:#352036; background:linear-gradient(#fff0bc,#efb967) }
+.modes button:focus-visible { outline-offset:1px }
+.crystal { position:relative; display:block; container-type:inline-size; width:100% }
+.crystal[hidden] { display:none }
+#die.dual {
+  display:flex; align-items:center; justify-content:center; width:min(96vw,54svh,650px);
+  height:clamp(178px,min(72vw,32svh),390px); border-radius:12px; background:none;
+}
+.crystal.discarded { filter:grayscale(.78) brightness(.76) }
+.crystal.kept { filter:drop-shadow(0 0 9px #ffc544bb) }
+.kept .number { color:#fff1a9 }
+li { height:64px; letter-spacing:0; width:min(18vw,70px) }
+.pair { display:flex; gap:3px; align-items:center; font:600 11px system-ui }
+.pair s { opacity:.76; font-weight:400 }
+.pair b { font-weight:900 }
+.summary { width:min(96vw,374px) }
+@media (max-height:820px) {
+  .hint { display:none }
+  .modes { margin:5px auto 0 }
+}
+@media (max-height:740px) {
+  #die.dual { height:30svh }
+}
+@media (max-height:620px) {
+  #die, #die.dual { height:25svh }
+  #die { width:25svh }
+  #die.dual { width:49svh }
+  #roll { padding:8px }
+  .summary { height:36px }
+  footer { padding-bottom:6px }
+}
+@media (min-width:520px) and (max-height:540px) {
+  .modes { grid-area:2 / 1; width:min(49vw,370px); margin:auto }
+  .modes button { font-size:clamp(12px,2.2vw,16px) }
+  #die, #die.dual { grid-area:3 / 1 / 7 / 2; height:min(43vw,62svh); width:min(43vw,62svh) }
+  #die.dual { width:49vw }
+  li { width:min(8.6vw,64px); height:54px; font-size:16px }
+  li small,.pair { font-size:10px; gap:2px }
+  .summary { width:min(47vw,344px); height:34px }
+  h1 { grid-row:2 }
 }

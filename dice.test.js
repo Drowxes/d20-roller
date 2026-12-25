@@ -72,3 +72,34 @@ test('ordinary rolls still use the modifier after a natural', () => {
   assert.deepEqual(last.recent.map(r => r.total), [-10, 20, 30, 1]);
   assert.deepEqual(last.recent.map(r => r.outcome), [null, 'Success', null, 'Failure']);
 });
+
+for (const mode of ['advantage', 'disadvantage']) {
+  test(mode + ' selects correctly for all 400 pairs before modifiers', () => {
+    for (let a = 1; a <= 20; a++) {
+      for (let b = 1; b <= 20; b++) {
+        const samples = [a, b];
+        const game = createSession(() => (samples.shift() - .5) / 20);
+        const r = game.roll(-3, mode);
+        const expected = mode === 'advantage' ? Math.max(a, b) : Math.min(a, b);
+        assert.deepEqual(r.faces, [a, b]);
+        assert.equal(r.kept, expected === a ? 0 : 1);
+        assert.equal(r.value, expected);
+        assert.equal(r.total, expected === 1 || expected === 20 ? expected : expected - 3);
+        assert.equal(r.outcome, expected === 1 ? 'Failure' : expected === 20 ? 'Success' : null);
+        assert.equal(r.count, 1);
+      }
+    }
+  });
+}
+
+test('mixed history preserves each mode and invalid modes consume no dice', () => {
+  const samples = [1, 17, 4, 20, 6];
+  const game = createSession(() => (samples.shift() - .5) / 20);
+  assert.throws(() => game.roll(1, 'unknown'), RangeError);
+  game.roll(3, 'advantage');
+  game.roll(-2, 'disadvantage');
+  const last = game.roll();
+  assert.deepEqual(last.recent.map(r => [r.mode, r.faces, r.total]), [
+    ['normal', [6], 6], ['disadvantage', [4, 20], 2], ['advantage', [1, 17], 20]
+  ]);
+});
