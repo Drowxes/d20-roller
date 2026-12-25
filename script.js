@@ -34,10 +34,9 @@ let tumble;
 const music = document.querySelector('#music');
 const soundtrack = new Audio();
 soundtrack.preload = 'none';
-soundtrack.src = 'audio/castle.mp3';
+soundtrack.src = 'audio/castle.mp3?mix=2';
 soundtrack.loop = true;
-soundtrack.volume = 0.35;
-const clatter = new Audio('audio/roll.mp3');
+const clatter = new Audio('audio/roll.mp3?mix=2');
 
 function render({ value = '?', count = 0, recent = [] } = {}) {
   document.querySelector('#number').textContent = value;
