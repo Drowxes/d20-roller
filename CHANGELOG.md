@@ -4,7 +4,8 @@
 
 - Add a modifier from −20 to +20 with a reset button.
 - Show the die face, total and calculation separately.
-- Highlight natural 1s and 20s regardless of modifiers.
+- Treat natural 1s and 20s as automatic failures and successes, skipping modifiers.
+- Add separate controls for the crystal roll effect and looping castle soundtrack.
 - Keep each calculation in the last five rolls.
 - Add tests for modifiers, natural rolls and invalid input.
 

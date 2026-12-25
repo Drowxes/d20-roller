@@ -9,9 +9,13 @@ function createSession(random = () => Math.random()) {
     }
     // Random starts at 0 and stays below 1. Shift 0–19 to 1–20.
     const value = Math.floor(random() * 20) + 1;
-    // A bonus can change the total, but never the natural face.
+    // House rule: a natural result takes priority over bonuses and penalties.
     const natural = value === 20 || value === 1;
-    const result = Object.freeze({ value, modifier, total: value + modifier, natural });
+    const applied = natural ? 0 : modifier;
+    const outcome = value === 20 ? 'Success' : value === 1 ? 'Failure' : null;
+    const result = Object.freeze({
+      value, modifier: applied, total: value + applied, natural, outcome
+    });
     recent.unshift(result);
     if (recent.length > 5) recent.pop();
     count++;

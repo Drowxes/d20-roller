@@ -2,7 +2,7 @@
 
 Roll a twenty-sided crystal die against a moonlit castle backdrop. The newest result lights up in gold, and the last five rolls stay visible so you can check a streak without interrupting play.
 
-![D20 Roller showing a natural 20 with a +2 modifier, a gold roll button and five recent results against a pixel-art castle landscape](docs/preview.webp)
+![D20 Roller showing a natural 20 success, a gold roll button and five recent results against a pixel-art castle landscape](docs/preview.webp)
 
 [First Light · v0.1.0](https://github.com/Drowxes/d20-roller/releases/tag/v0.1.0) · [Dice logic](dice.js) · [Tests](dice.test.js)
 
@@ -15,10 +15,7 @@ Roll a twenty-sided crystal die against a moonlit castle backdrop. The newest re
 ### Modifiers and natural rolls · v0.2.0
 
 Use **−** and **+** to set a modifier from −20 to +20. **↺** returns it to zero.
-The crystal shows the raw die face. The number below it includes the modifier.
-A 17 plus 3 totals 20, but only a 20 on the die gets the gold **Natural 20**
-highlight. A **Natural 1** gets a red highlight. Your tabletop rules determine
-whether an attack hits.
+The crystal shows the raw die face. A **Natural 20** is an automatic success and a **Natural 1** is an automatic failure. Both skip the modifier and keep it ready for the next roll. Rolls from 2 through 19 use normal arithmetic, so 17 + 3 totals 20 without triggering automatic success.
 
 Each history entry keeps the total and calculation from that roll. Changing the
 modifier affects only future rolls. **Clear** keeps the current modifier.
@@ -29,7 +26,8 @@ The app runs offline with no build step, accounts or external libraries.
 | Control | What it does |
 | --- | --- |
 | **Space** | Rolls when the page or either roll control has focus. Use **Tab** to reach other buttons and **Space** to activate them. |
-| **Sound** | Turns roll sounds on or off. Sound starts muted. The browser remembers your choice when local storage is available. |
+| **Music** | Play or pause a looping 48-second fantasy instrumental. Music starts off each session. |
+| **Dice sounds** | Turns roll sounds on or off. Sound starts muted. The browser remembers your choice when local storage is available. |
 | **Clear** | Resets the die, roll count and history. Refreshing also starts a new session. |
 
 The newest roll appears on the left. The counter includes every roll since the last reset. The interface follows your device’s reduced motion preference.
@@ -42,7 +40,7 @@ I built D20 Roller to learn web development and explore dice mechanics for a tac
 - [style.css](style.css) adapts the scene to desktop and mobile screens.
 - [script.js](script.js) connects each roll to the display, motion and sound.
 
-The pixel-art landscape was created with OpenAI image generation.
+The pixel-art landscape was created with OpenAI image generation. The original soundtrack and crystal roll effect were generated with OpenAI Sound.
 
 ## Test the roller
 

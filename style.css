@@ -25,7 +25,8 @@ strong { gap:10px; font-size:21px; text-shadow:0 2px 5px #080322 }
 strong svg, .ornament { color:#ffdb87 }
 button { font:inherit; color:inherit; cursor:pointer }
 button:focus-visible { outline:3px solid white; outline-offset:6px }
-#sound {
+.audio-controls { display:flex; gap:8px }
+.audio-controls button {
   display:grid;
   place-items:center;
   border:1px solid #f6dc9e99;
@@ -34,7 +35,8 @@ button:focus-visible { outline:3px solid white; outline-offset:6px }
   height:44px;
   background:#090825ad;
 }
-#sound:hover { background:#343061 }
+.audio-controls button:hover { background:#343061 }
+.audio-controls [aria-pressed=true] { color:#ffdb87; background:#322649; border-color:currentColor }
 [aria-pressed=false] .on, [aria-pressed=true] .off { display:none }
 main { align-self:center; padding:12px 0 }
 h1 {
@@ -198,3 +200,6 @@ li[data-face="1"] { border-bottom-color:#ff7676 }
   li small { font-size:10px; white-space:nowrap }
   #result { padding:4px 8px }
 }
+
+li[data-face] small { font:600 10px system-ui; letter-spacing:0; text-transform:none }
+@media (max-width:620px) { li[data-face] small { font-size:9px } }

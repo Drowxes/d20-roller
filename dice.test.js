@@ -41,12 +41,16 @@ test('a modified total of 20 or 1 is not a natural', () => {
   assert.deepEqual(low.recent.map(r => r.modifier), [-9, 10]);
 });
 
-test('natural faces survive modifiers and totals can exceed the die range', () => {
-  for (const [value, modifier] of [[1, -20], [20, 20], [1, 5], [20, -3]]) {
-    const result = createSession(() => (value - .5) / 20).roll(modifier);
-    assert.equal(result.natural, true);
-    assert.equal(result.total, value + modifier);
-    assert.equal(result.value, value);
+test('natural 1 and 20 ignore every modifier, including extreme ones', () => {
+  for (let modifier = -20; modifier <= 20; modifier++) {
+    for (const value of [1, 20]) {
+      const result = createSession(() => (value - .5) / 20).roll(modifier);
+      assert.equal(result.natural, true);
+      assert.equal(result.total, value);
+      assert.equal(result.modifier, 0);
+      assert.equal(result.outcome, value === 20 ? 'Success' : 'Failure');
+      assert.equal(result.recent[0].total, value);
+    }
   }
 });
 
@@ -56,4 +60,15 @@ test('invalid modifiers do not consume rolls', () => {
     assert.throws(() => game.roll(n), RangeError);
   }
   assert.equal(game.roll().count, 1);
+});
+
+test('ordinary rolls still use the modifier after a natural', () => {
+  const samples = [0, .45, .99, .45];
+  const game = createSession(() => samples.shift());
+  game.roll(20);
+  game.roll(20);
+  game.roll(-20);
+  const last = game.roll(-20);
+  assert.deepEqual(last.recent.map(r => r.total), [-10, 20, 30, 1]);
+  assert.deepEqual(last.recent.map(r => r.outcome), [null, 'Success', null, 'Failure']);
 });

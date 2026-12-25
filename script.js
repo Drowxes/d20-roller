@@ -31,17 +31,23 @@ function equation({value, modifier}) {
 }
 
 let tumble;
-let audio;
+const music = document.querySelector('#music');
+const soundtrack = new Audio();
+soundtrack.preload = 'none';
+soundtrack.src = 'audio/castle.mp3';
+soundtrack.loop = true;
+soundtrack.volume = 0.35;
+const clatter = new Audio('audio/roll.mp3');
 
 function render({ value = '?', count = 0, recent = [] } = {}) {
   document.querySelector('#number').textContent = value;
   document.querySelector('#count').textContent = count + (count === 1 ? ' roll' : ' rolls');
   clearButton.disabled = !count;
   const latest = recent[0];
-  const special = latest?.natural ? 'Natural ' + value : '';
+  const special = latest?.natural ? 'Natural ' + value + ' · ' + latest.outcome : '';
   die.dataset.face = value;
   result.textContent = latest
-    ? (special ? special + '  ·  ' : '') + equation(latest) + ' = ' + latest.total
+    ? special || equation(latest) + ' = ' + latest.total
     : 'Roll to begin';
   const list = document.querySelector('ol');
   list.replaceChildren();
@@ -50,11 +56,12 @@ function render({ value = '?', count = 0, recent = [] } = {}) {
     const entry = recent[i];
     if (entry) {
       const math = document.createElement('small');
-      math.textContent = equation(entry);
+      math.textContent = entry.outcome || equation(entry);
       item.append(String(entry.total), math);
       if (entry.natural) item.dataset.face = entry.value;
-      item.setAttribute('aria-label', (entry.natural ? 'Natural ' : '') +
-        equation(entry) + ' equals ' + entry.total);
+      item.setAttribute('aria-label', entry.natural
+        ? 'Natural ' + entry.value + ', ' + entry.outcome
+        : equation(entry) + ' equals ' + entry.total);
     }
     else item.setAttribute('aria-hidden', 'true');
     list.append(item);
@@ -72,34 +79,25 @@ function toggleSound() {
   const enabled = sound.getAttribute('aria-pressed') !== 'true';
   sound.setAttribute('aria-pressed', String(enabled));
   try { localStorage.setItem(soundKey, String(enabled)); } catch { /* Session only. */ }
-  if (!enabled && audio) {
-    audio.close().catch(() => {});
-    audio = undefined;
-  }
+  if (!enabled) clatter.pause();
 }
 
-// Short, falling notes mimic impacts. A softer bell marks the result.
-function playRoll() {
-  if (sound.getAttribute('aria-pressed') !== 'true' || !window.AudioContext) return;
-  audio ??= new AudioContext();
-  if (audio.state === 'suspended') audio.resume().catch(() => {});
-  const now = audio.currentTime;
-  for (const [offset, pitch] of [[0, 460], [.12, 370], [.21, 320], [.27, 290], [.33, 880]]) {
-    const tone = audio.createOscillator();
-    const gain = audio.createGain();
-    const start = now + offset;
-    const bell = pitch === 880;
-    const end = start + (bell ? .3 : .055);
-    tone.type = bell ? 'sine' : 'triangle';
-    tone.frequency.setValueAtTime(pitch, start);
-    if (!bell) tone.frequency.exponentialRampToValueAtTime(90, end);
-    gain.gain.setValueAtTime(bell ? .035 : .13, start);
-    gain.gain.exponentialRampToValueAtTime(.0001, end);
-    tone.connect(gain).connect(audio.destination);
-    tone.start(start);
-    tone.stop(end);
-  }
+function playClip(clip, button) {
+  clip.play().catch(error => {
+    // A quick second roll or a pause can interrupt pending playback.
+    if (error.name === 'AbortError') return;
+    button.setAttribute('aria-pressed', 'false');
+    statusText.textContent = button.getAttribute('aria-label') + ' unavailable';
+  });
 }
+
+music.addEventListener('click', event => {
+  const enabled = music.getAttribute('aria-pressed') !== 'true';
+  music.setAttribute('aria-pressed', String(enabled));
+  if (enabled) playClip(soundtrack, music);
+  else soundtrack.pause();
+  if (event.detail > 0) rollButton.focus({preventScroll: true});
+});
 
 function roll() {
   // Calculate once per action. Effects never change the result.
@@ -114,7 +112,10 @@ function roll() {
       {transform: 'none'}
     ], {duration: 440, easing: 'ease-out'});
   }
-  try { playRoll(); } catch { sound.setAttribute('aria-pressed', 'false'); }
+  if (sound.getAttribute('aria-pressed') === 'true') {
+    clatter.currentTime = 0;
+    playClip(clatter, sound);
+  }
 }
 
 rollButton.addEventListener('click', roll);
