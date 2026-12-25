@@ -30,7 +30,51 @@ function equation({value, modifier}) {
   return value + (modifier < 0 ? ' − ' : ' + ') + Math.abs(modifier);
 }
 
-let tumble;
+let mode = 'normal';
+const crystals = [...die.querySelectorAll('.crystal')];
+const modes = document.querySelectorAll('[data-mode]');
+const hints = { normal: 'Roll to begin', advantage: 'Keep the higher die', disadvantage: 'Keep the lower die' };
+
+function describe(entry) {
+  if (!entry || entry.mode === 'normal') return '';
+  return entry.mode + ', rolled ' + entry.faces.join(' and ') + ', kept ' + entry.value + '. ';
+}
+
+function stopMotion() {
+  for (const crystal of crystals) crystal.getAnimations().forEach(animation => animation.cancel());
+}
+
+function showDice(entry) {
+  stopMotion();
+  const dual = mode !== 'normal';
+  die.classList.toggle('dual', dual);
+  die.setAttribute('aria-label', dual ? 'Roll two dice with ' + mode : 'Roll the twenty-sided die');
+  rollButton.textContent = dual ? 'Roll 2D20' : 'Roll D20';
+  crystals.forEach((crystal, i) => {
+    crystal.hidden = i === 1 && !dual;
+    crystal.querySelector('.number').textContent = entry?.faces[i] ?? '?';
+    crystal.classList.toggle('discarded', Boolean(entry && i !== entry.kept));
+    crystal.classList.toggle('kept', Boolean(entry && dual && i === entry.kept));
+    crystal.dataset.face = entry?.kept === i ? entry.value : '';
+  });
+  die.dataset.face = entry?.value ?? '?';
+  result.textContent = !entry ? hints[mode] : entry.natural
+    ? 'Natural ' + entry.value + ' · ' + entry.outcome
+    : equation(entry) + ' = ' + entry.total;
+}
+
+for (const button of modes) {
+  button.onclick = event => {
+    if (mode !== button.dataset.mode) {
+      mode = button.dataset.mode;
+      for (const option of modes) option.setAttribute('aria-pressed', String(option === button));
+      showDice();
+      statusText.textContent = hints[mode];
+    }
+    if (event.detail) rollButton.focus({preventScroll: true});
+  };
+}
+
 const music = document.querySelector('#music');
 const soundtrack = new Audio();
 soundtrack.preload = 'none';
@@ -38,16 +82,11 @@ soundtrack.src = 'audio/castle.mp3?mix=2';
 soundtrack.loop = true;
 const clatter = new Audio('audio/roll.mp3?mix=2');
 
-function render({ value = '?', count = 0, recent = [] } = {}) {
-  document.querySelector('#number').textContent = value;
+function render({ count = 0, recent = [] } = {}) {
+  showDice(recent[0]);
   document.querySelector('#count').textContent = count + (count === 1 ? ' roll' : ' rolls');
   clearButton.disabled = !count;
   const latest = recent[0];
-  const special = latest?.natural ? 'Natural ' + value + ' · ' + latest.outcome : '';
-  die.dataset.face = value;
-  result.textContent = latest
-    ? special || equation(latest) + ' = ' + latest.total
-    : 'Roll to begin';
   const list = document.querySelector('ol');
   list.replaceChildren();
   for (let i = 0; i < 5; i++) {
@@ -56,16 +95,27 @@ function render({ value = '?', count = 0, recent = [] } = {}) {
     if (entry) {
       const math = document.createElement('small');
       math.textContent = entry.outcome || equation(entry);
+      if (entry.faces.length === 2) {
+        const pair = document.createElement('span');
+        pair.className = 'pair';
+        pair.append(entry.mode === 'advantage' ? '↑' : '↓');
+        entry.faces.forEach((face, index) => {
+          const digit = document.createElement(index === entry.kept ? 'b' : 's');
+          digit.textContent = face;
+          pair.append(digit);
+        });
+        item.append(pair);
+      }
       item.append(String(entry.total), math);
       if (entry.natural) item.dataset.face = entry.value;
-      item.setAttribute('aria-label', entry.natural
+      item.setAttribute('aria-label', describe(entry) + (entry.natural
         ? 'Natural ' + entry.value + ', ' + entry.outcome
-        : equation(entry) + ' equals ' + entry.total);
+        : equation(entry) + ' equals ' + entry.total));
     }
     else item.setAttribute('aria-hidden', 'true');
     list.append(item);
   }
-  statusText.textContent = count ? 'Roll ' + count + ', ' + result.textContent : 'Ready to roll';
+  statusText.textContent = count ? 'Roll ' + count + ', ' + describe(latest) + result.textContent : 'Ready to roll';
 }
 
 // Remember the dice toggle. Storage may be blocked in private browsing.
@@ -196,16 +246,19 @@ music.addEventListener('click', event => {
 
 function roll() {
   // Calculate once per action. Effects never change the result.
-  render(session.roll(modifier));
-  tumble?.cancel();
+  render(session.roll(modifier, mode));
   if (!reducedMotion.matches && die.animate) {
-    tumble = die.animate([
-      {transform: 'rotate(-45deg) scale(.84)'},
-      {transform: 'translateY(-6%) rotate(15deg) scale(1.03)', offset: .36},
-      {transform: 'translateY(2%) rotate(-7deg) scale(.97)', offset: .65},
-      {transform: 'translateY(-1%) rotate(3deg)', offset: .83},
-      {transform: 'none'}
-    ], {duration: 440, easing: 'ease-out'});
+    crystals.forEach((crystal, index) => {
+      if (crystal.hidden) return;
+      const direction = index ? -1 : 1;
+      crystal.animate([
+        {transform: 'rotate(' + direction * -45 + 'deg) scale(.84)'},
+        {transform: 'translateY(-6%) rotate(' + direction * 15 + 'deg) scale(1.03)', offset: .36},
+        {transform: 'translateY(2%) rotate(' + direction * -7 + 'deg) scale(.97)', offset: .65},
+        {transform: 'translateY(-1%) rotate(' + direction * 3 + 'deg)', offset: .83},
+        {transform: 'none'}
+      ], {duration: 440 + index * 65, easing: 'ease-out'});
+    });
   }
   playDice();
 }
@@ -220,7 +273,6 @@ sound.addEventListener('click', event => {
 });
 clearButton.addEventListener('click', () => {
   session.clear();
-  tumble?.cancel();
   render();
   statusText.textContent = 'History and count cleared';
   rollButton.focus({preventScroll: true});
