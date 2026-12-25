@@ -3,9 +3,10 @@ function createSession(random = () => Math.random()) {
   let count = 0;
   const recent = [];
 
-  const draw = () => Math.floor(random() * 20) + 1;
 
-  function roll(modifier = 0, mode = 'normal') {
+  function roll(modifier = 0, mode = 'normal', sides = 20) {
+    if (![4,6,8,10,12,20,100].includes(sides)) throw new RangeError('Unknown die');
+    const draw = () => Math.floor(random() * sides) + 1;
     if (!Number.isInteger(modifier) || Math.abs(modifier) > 20) {
       throw new RangeError('Choose a whole-number modifier from -20 to 20');
     }
@@ -17,11 +18,11 @@ function createSession(random = () => Math.random()) {
     // Keep the first die on a tie, with no extra draw.
     const kept = faces.indexOf(value);
     // House rule: a natural result takes priority over bonuses and penalties.
-    const natural = value === 20 || value === 1;
+    const natural = sides === 20 && (value === 20 || value === 1);
     const applied = natural ? 0 : modifier;
-    const outcome = value === 20 ? 'Success' : value === 1 ? 'Failure' : null;
+    const outcome = !natural ? null : value === 20 ? 'Success' : 'Failure';
     const result = Object.freeze({
-      mode, faces: Object.freeze(faces), kept,
+      sides, mode, faces: Object.freeze(faces), kept,
       value, modifier: applied, total: value + applied, natural, outcome
     });
     recent.unshift(result);

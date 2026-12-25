@@ -103,3 +103,33 @@ test('mixed history preserves each mode and invalid modes consume no dice', () =
     ['normal', [6], 6], ['disadvantage', [4, 20], 2], ['advantage', [1, 17], 20]
   ]);
 });
+
+test('all die sizes produce every face, with automatic outcomes only on the D20', () => {
+  for (const sides of [4,6,8,10,12,20,100]) {
+    for (let face=1; face<=sides; face++) {
+      const game = createSession(() => (face-.5)/sides);
+      const roll = game.roll(2,'normal',sides);
+      assert.equal(roll.value,face);
+      assert.equal(roll.recent[0].sides,sides);
+      const natural = sides===20 && [1,20].includes(face);
+      assert.equal(roll.natural,natural);
+      assert.equal(roll.total,face+(natural ? 0 : 2));
+      if (!natural) assert.equal(roll.outcome,null);
+    }
+  }
+});
+
+test('every die supports high and low selection, with a mixed history', () => {
+  const rng = [0,.999999];
+  const session = createSession(() => { rng.reverse(); return rng[0]; });
+  for (const sides of [4,6,8,10,12,20,100]) {
+    assert.equal(session.roll(0,'advantage',sides).value,sides);
+    assert.equal(session.roll(0,'disadvantage',sides).value,1);
+  }
+  const last = session.roll();
+  assert.deepEqual(last.recent.map(r=>r.sides),[20,100,100,20,20]);
+  for (const bad of [0,3,7,NaN,'20',101]) {
+    assert.throws(()=>session.roll(0,'normal',bad),RangeError);
+  }
+  assert.equal(session.roll().count,16);
+});

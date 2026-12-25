@@ -6,6 +6,7 @@
   <title>D20 Roller · Drowxes</title>
   <link rel="stylesheet" href="style.css">
   <script src="dice.js" defer></script>
+  <script src="crystal.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -13,7 +14,7 @@
   <header>
     <strong><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
       <path fill="none" stroke="currentColor" stroke-width="1.8" d="M16 1 30 9V23L16 31 2 23V9Z M2 9 16 6 30 9 25 22 16 31 7 22Z M7 22 16 6 25 22Z M16 1V6M2 23 7 22M25 22 30 23"/>
-    </svg>Drowxes <small>v0.3.0</small></strong>
+    </svg>Drowxes <small>v0.4.0</small></strong>
     <div class="audio-controls">
     <button id="music" aria-label="Background music" aria-pressed="false" title="Toggle background music">
       <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
@@ -64,47 +65,29 @@
   </dialog>
   <main>
     <h1>D20 Roller</h1>
+    <div class="loadout">
+      <label>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 30 9V23L16 31 2 23V9Z M2 9 16 6 30 9 25 22 16 31 7 22Z M7 22 16 6 25 22Z"/></svg>
+        <select id="sides" aria-label="Die type">
+          <option>D4</option><option>D6</option><option>D8</option><option>D10</option>
+          <option>D12</option><option selected>D20</option><option>D100</option>
+        </select>
+      </label>
+      <label>
+        <svg viewBox="-16 -16 32 32" aria-hidden="true"><path id="emblem"/></svg>
+        <select id="skin" aria-label="Job skin">
+          <option>Warrior</option><option>Archer</option><option selected>Mage</option><option>Cleric</option>
+        </select>
+      </label>
+    </div>
     <div class="modes" role="group" aria-label="Roll mode">
       <button data-mode="normal" aria-pressed="true">Normal</button>
       <button data-mode="advantage" aria-pressed="false">Advantage</button>
       <button data-mode="disadvantage" aria-pressed="false">Disadvantage</button>
     </div>
     <button id="die" aria-label="Roll the twenty-sided die">
-      <span class="crystal">
-      <svg id="art" viewBox="0 0 300 300" fill="none">
-        <defs>
-          <linearGradient id="ice" x2=".3" y2="1">
-            <stop stop-color="#d5ffff"/><stop offset=".4" stop-color="#38dffd"/><stop offset="1" stop-color="#3151d6"/>
-          </linearGradient>
-          <linearGradient id="face" x2=".2" y2="1">
-            <stop stop-color="#118dc7"/><stop offset="1" stop-color="#132680"/>
-          </linearGradient>
-        </defs>
-        <g stroke="#ffe6ac">
-          <circle cx="150" cy="150" r="141" opacity=".55"/>
-          <circle cx="150" cy="150" r="134" stroke-width="3" stroke-dasharray="1 9" opacity=".7"/>
-          <path fill="#ffdc89" d="M9 138 13 147 20 150 13 153 9 162 6 153 0 150 6 147Z M291 138 295 147 300 150 295 153 291 162 288 153 280 150 288 147Z"/>
-        </g>
-        <g stroke="#98faff" stroke-width="2.6" stroke-linejoin="round">
-          <path fill="url(#ice)" d="M150 26 258 88 258 212 150 274 42 212 42 88Z"/>
-          <path fill="#2174cc" d="M150 26 258 88 150 58Z"/>
-          <path fill="#1663c3" d="M42 88 42 212 70 201Z"/>
-          <path fill="#102889" d="M258 88 258 212 230 201Z"/>
-          <path fill="#134aba" d="M150 58 258 88 230 201Z"/>
-          <path fill="#32bbef" d="M42 88 150 58 70 201Z"/>
-          <path fill="#24278c" d="M42 212 70 201 150 274 230 201 258 212 150 274Z"/>
-          <path fill="#1268c3" d="M70 201 150 274 230 201Z"/>
-          <path fill="url(#face)" stroke="#d2ffff" d="M150 58 70 201H230Z"/>
-        </g>
-        <path fill="#fff" opacity=".35" d="M49 92 143 63 92 97 76 157Z M160 66 250 91 236 106Z M77 206H220L144 219Z"/>
-        <path fill="#fff" d="M56 66 60 86 80 90 60 94 56 114 52 94 32 90 52 86Z M230 181 233 198 248 201 233 204 230 221 227 204 212 201 227 198Z"/>
-      </svg>
-      <span class="number" id="number">?</span>
-      </span>
-      <span class="crystal" hidden>
-        <svg viewBox="0 0 300 300" fill="none"><use href="#art"/></svg>
-        <span class="number">?</span>
-      </span>
+      <span class="crystal"><canvas width="600" height="600"></canvas><span class="number sr" id="number">?</span></span>
+      <span class="crystal" hidden><canvas width="600" height="600"></canvas><span class="number sr">?</span></span>
     </button>
     <div id="result">Roll to begin</div>
     <div class="modifier" role="group" aria-label="Modifier for the next roll">
