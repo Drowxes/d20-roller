@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- Add D4, D6, D8, D10, D12 and D100 alongside D20 and label each roll in history.
+- Add Warrior, Archer, Mage and Cleric skins with a saved preference.
+- Render rotating 3D crystals with a bouncing landing and an instant reduced-motion option.
+- Apply automatic success and failure only to the D20.
+
 ## 0.3.0 — The Threads of Fate
 
 - Choose Normal, Advantage or Disadvantage. Only the kept die can trigger a natural result.

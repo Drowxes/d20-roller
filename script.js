@@ -31,6 +31,31 @@ function equation({value, modifier}) {
 }
 
 let mode = 'normal';
+let sides = 20;
+const dieType = document.querySelector('#sides');
+const skin = document.querySelector('#skin');
+try {
+  const saved = localStorage.getItem('d20.skin');
+  if (Object.hasOwn(Crystal.themes, saved)) skin.value = saved;
+} catch { /* Default to Mage. */ }
+dieType.value = 'D20';
+let displayed;
+let frame;
+function refreshSkin() {
+  const [,color,icon] = Crystal.themes[skin.value];
+  document.querySelector('#emblem').setAttribute('d',icon);
+  document.documentElement.style.setProperty('--trim',color);
+  showDice(displayed);
+}
+skin.onchange = () => {
+  try { localStorage.setItem('d20.skin',skin.value); } catch { /* Session only. */ }
+  refreshSkin();
+};
+dieType.onchange = () => {
+  sides = Number(dieType.value.slice(1));
+  showDice();
+  statusText.textContent = dieType.value + ', ' + hints[mode];
+};
 const crystals = [...die.querySelectorAll('.crystal')];
 const modes = document.querySelectorAll('[data-mode]');
 const hints = { normal: 'Roll to begin', advantage: 'Keep the higher die', disadvantage: 'Keep the lower die' };
@@ -40,16 +65,22 @@ function describe(entry) {
   return entry.mode + ', rolled ' + entry.faces.join(' and ') + ', kept ' + entry.value + '. ';
 }
 
-function stopMotion() {
-  for (const crystal of crystals) crystal.getAnimations().forEach(animation => animation.cancel());
+function paintDice(time = 1, variation = 0) {
+  crystals.forEach((crystal, i) => {
+    if (crystal.hidden) return;
+    const progress = Math.min(1, time / (i ? 1 : .92));
+    Crystal.paint(crystal.querySelector('canvas'), sides, skin.value,
+      displayed?.faces[i] ?? '?', progress, i, variation);
+  });
 }
 
-function showDice(entry) {
-  stopMotion();
+function showDice(entry, animate = false) {
+  cancelAnimationFrame(frame);
+  displayed = entry;
   const dual = mode !== 'normal';
   die.classList.toggle('dual', dual);
-  die.setAttribute('aria-label', dual ? 'Roll two dice with ' + mode : 'Roll the twenty-sided die');
-  rollButton.textContent = dual ? 'Roll 2D20' : 'Roll D20';
+  rollButton.textContent = 'Roll ' + (dual ? '2' : '') + 'D' + sides;
+  die.setAttribute('aria-label', rollButton.textContent + ' ' + mode);
   crystals.forEach((crystal, i) => {
     crystal.hidden = i === 1 && !dual;
     crystal.querySelector('.number').textContent = entry?.faces[i] ?? '?';
@@ -57,7 +88,19 @@ function showDice(entry) {
     crystal.classList.toggle('kept', Boolean(entry && dual && i === entry.kept));
     crystal.dataset.face = entry?.kept === i ? entry.value : '';
   });
-  die.dataset.face = entry?.value ?? '?';
+  die.dataset.face = entry?.natural ? entry.value : '';
+  die.classList.toggle('rolling', animate);
+  if (animate) {
+    const start = performance.now();
+    const variation = (start % 1000) / 310;
+    function tick(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / 900));
+      paintDice(t, variation);
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else die.classList.remove('rolling');
+    }
+    tick(start);
+  } else paintDice();
   result.textContent = !entry ? hints[mode] : entry.natural
     ? 'Natural ' + entry.value + ' · ' + entry.outcome
     : equation(entry) + ' = ' + entry.total;
@@ -83,7 +126,7 @@ soundtrack.loop = true;
 const clatter = new Audio('audio/roll.mp3?mix=2');
 
 function render({ count = 0, recent = [] } = {}) {
-  showDice(recent[0]);
+  showDice(recent[0], Boolean(count && !reducedMotion.matches));
   document.querySelector('#count').textContent = count + (count === 1 ? ' roll' : ' rolls');
   clearButton.disabled = !count;
   const latest = recent[0];
@@ -93,6 +136,10 @@ function render({ count = 0, recent = [] } = {}) {
     const item = document.createElement('li');
     const entry = recent[i];
     if (entry) {
+      const type = document.createElement('span');
+      type.className = 'history-type';
+      type.textContent = 'D' + entry.sides;
+      item.append(type);
       const math = document.createElement('small');
       math.textContent = entry.outcome || equation(entry);
       if (entry.faces.length === 2) {
@@ -108,14 +155,14 @@ function render({ count = 0, recent = [] } = {}) {
       }
       item.append(String(entry.total), math);
       if (entry.natural) item.dataset.face = entry.value;
-      item.setAttribute('aria-label', describe(entry) + (entry.natural
+      item.setAttribute('aria-label', type.textContent + ', ' + describe(entry) + (entry.natural
         ? 'Natural ' + entry.value + ', ' + entry.outcome
         : equation(entry) + ' equals ' + entry.total));
     }
     else item.setAttribute('aria-hidden', 'true');
     list.append(item);
   }
-  statusText.textContent = count ? 'Roll ' + count + ', ' + describe(latest) + result.textContent : 'Ready to roll';
+  statusText.textContent = count ? 'Roll ' + count + ', D' + sides + ', ' + describe(latest) + result.textContent : 'Ready to roll';
 }
 
 // Remember the dice toggle. Storage may be blocked in private browsing.
@@ -246,20 +293,7 @@ music.addEventListener('click', event => {
 
 function roll() {
   // Calculate once per action. Effects never change the result.
-  render(session.roll(modifier, mode));
-  if (!reducedMotion.matches && die.animate) {
-    crystals.forEach((crystal, index) => {
-      if (crystal.hidden) return;
-      const direction = index ? -1 : 1;
-      crystal.animate([
-        {transform: 'rotate(' + direction * -45 + 'deg) scale(.84)'},
-        {transform: 'translateY(-6%) rotate(' + direction * 15 + 'deg) scale(1.03)', offset: .36},
-        {transform: 'translateY(2%) rotate(' + direction * -7 + 'deg) scale(.97)', offset: .65},
-        {transform: 'translateY(-1%) rotate(' + direction * 3 + 'deg)', offset: .83},
-        {transform: 'none'}
-      ], {duration: 440 + index * 65, easing: 'ease-out'});
-    });
-  }
+  render(session.roll(modifier, mode, sides));
   playDice();
 }
 
@@ -293,4 +327,5 @@ for (let i = 0; i < 42; i++) {
   light.style.animationDelay = (-i * .77) + 's';
   sky.append(light);
 }
+refreshSkin();
 render();

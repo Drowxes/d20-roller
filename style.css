@@ -57,16 +57,7 @@ h1 {
   background:radial-gradient(circle,#1cc3ff55, #0b083b66 55%, transparent 71%);
   container-type:inline-size;
 }
-#die svg { display:block; width:100% }
-.number {
-  position:absolute;
-  top:53%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  font:bold 21cqw/1 Georgia,serif;
-  color:white;
-  text-shadow:0 3px 4px #07115a;
-}
+.crystal canvas { display:block; width:100% }
 #roll {
   width:min(260px,78vw);
   padding:14px;
@@ -129,7 +120,6 @@ li:first-child:not(:empty) {
 @media (prefers-reduced-motion:no-preference) {
   .sky i { animation:twinkle 4s ease-in-out infinite alternate }
   .sky i:nth-child(3n) { animation:drift 7s ease-in-out infinite }
-  #die svg, .number { animation:float 5s ease-in-out infinite alternate }
 }
 @keyframes twinkle { from { opacity:.12 } to { opacity:.95 } }
 @keyframes drift {
@@ -137,7 +127,6 @@ li:first-child:not(:empty) {
   50% { opacity:1 }
   to { opacity:0; transform:translate(14px,-50px) }
 }
-@keyframes float { from { translate:0 3px } to { translate:0 -4px } }
 
 @media (max-height:620px) {
   .ornament { display:none }
@@ -148,8 +137,6 @@ li:first-child:not(:empty) {
 li small { font:clamp(10px,3vw,12px) system-ui; color:inherit }
 li[data-face] { border-bottom:3px solid #ffbc4c }
 li[data-face="1"] { border-bottom-color:#ff7676 }
-.crystal[data-face="20"] svg { filter:hue-rotate(198deg) saturate(1.45) }
-.crystal[data-face="1"] svg { filter:hue-rotate(150deg) }
 #result {
   width:fit-content;
   margin:0 auto;
@@ -291,7 +278,6 @@ li[data-face] small { font:600 10px system-ui; letter-spacing:0; text-transform:
 }
 .crystal.discarded { filter:grayscale(.78) brightness(.76) }
 .crystal.kept { filter:drop-shadow(0 0 9px #ffc544bb) }
-.kept .number { color:#fff1a9 }
 li { height:64px; letter-spacing:0; width:min(18vw,70px) }
 .pair { display:flex; gap:3px; align-items:center; font:600 11px system-ui }
 .pair s { opacity:.76; font-weight:400 }
@@ -321,4 +307,78 @@ li { height:64px; letter-spacing:0; width:min(18vw,70px) }
   li small,.pair { font-size:10px; gap:2px }
   .summary { width:min(47vw,344px); height:34px }
   h1 { grid-row:2 }
+}
+
+.loadout {
+  width:min(96vw,370px); display:grid; grid-template-columns:1fr 1.18fr;
+  gap:8px; margin:10px auto 0;
+}
+.loadout label {
+  position:relative; display:flex; align-items:center; color:#ffdf99;
+}
+.loadout label:last-child { color:var(--trim) }
+.loadout svg {
+  width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2;
+  pointer-events:none; position:absolute; left:10%; stroke-linejoin:round;
+}
+.loadout label::after {
+  content:""; width:6px; height:6px; border:solid currentColor; border-width:0 2px 2px 0;
+  transform:rotate(45deg); position:absolute; right:10%; top:39%; pointer-events:none;
+}
+.loadout select {
+  appearance:none; width:100%; text-align:center; text-align-last:center;
+  height:42px; background:linear-gradient(#29234b,#100e31); color:#fff1ce;
+  border:1px solid #be9e70; border-radius:8px; cursor:pointer;
+  font:bold 18px Georgia,serif; box-shadow:inset 0 0 0 3px #130e31;
+}
+.loadout option { background:#171431 }
+.loadout select:hover,.loadout select:focus-visible { border-color:white }
+.loadout select:focus-visible { outline:2px solid white }
+#die.rolling .crystal { filter:none }
+#die.rolling + #result { font-size:0; color:#ffdb98; box-shadow:none }
+#die.rolling + #result::before { content:"Rolling…"; font:bold clamp(17px,2.5vh,24px) Georgia }
+.history-type { font:700 10px system-ui; color:inherit; opacity:.86 }
+li { height:76px }
+li small { white-space:nowrap; text-transform:none }
+@media (max-height:900px) {
+  .hint { display:none }
+  main { padding:4px 0 }
+  .modes { margin:5px auto 0 }
+  .loadout { margin-top:5px }
+  header { padding-top:8px }
+  footer { padding-bottom:8px }
+}
+@media (max-height:760px) {
+  #die { width:clamp(132px,calc(100svh - 495px),29svh) }
+  #die.dual { height:clamp(132px,calc(100svh - 495px),29svh); width:min(96vw,50svh,calc(200svh - 990px)); min-width:250px }
+  li { height:66px }
+  .pair { font-size:10px }
+}
+@media (max-height:620px) {
+  h1 { font-size:30px }
+  .modifier { margin:5px auto }
+  .loadout select { height:36px }
+  .modes button { min-height:30px }
+  li { height:62px; font-size:16px }
+  li small { font-size:10px }
+}
+@media (min-width:520px) and (max-height:540px) {
+  body { grid-template-rows:50px auto auto 1fr auto auto auto }
+  h1 { display:none }
+  .loadout { grid-area:2 / 1; width:min(49vw,370px); margin:0 auto }
+  .loadout select { font-size:15px }
+  .loadout svg { width:19px; left:7% }
+  .modes { grid-area:3 / 1; margin-top:4px }
+  #die, #die.dual { grid-area:4 / 1 / 8 / 2; width:min(42vw,55svh); height:min(42vw,55svh) }
+  #die.dual { width:min(49vw,106svh) }
+  #result { grid-row:2 }
+  .modifier { grid-row:3 / 5 }
+  #roll { grid-row:5 }
+  footer { grid-row:6 / 8 }
+  li small,.pair { font-size:9px; gap:1px }
+}
+/* Reveal the latest result only after both dice settle. */
+body:has(#die.rolling) li:first-child { visibility:hidden }
+@media (min-width:520px) and (max-width:610px) and (max-height:540px) {
+  li small,.pair { font-size:8px }
 }
