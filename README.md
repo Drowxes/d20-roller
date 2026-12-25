@@ -26,9 +26,12 @@ The app runs offline with no build step, accounts or external libraries.
 | Control | What it does |
 | --- | --- |
 | **Space** | Rolls when the page or either roll control has focus. Use **Tab** to reach other buttons and **Space** to activate them. |
+| **Audio Settings** | Open the gear to adjust Master Volume, Dice Sounds and Music. Drag a crystal or use the arrow keys. The browser saves all three levels when local storage is available. |
 | **Music** | Play or pause a looping 48-second fantasy instrumental. Music starts off each session. |
 | **Dice sounds** | Turns roll sounds on or off. Sound starts muted. The browser remembers your choice when local storage is available. |
 | **Clear** | Resets the die, roll count and history. Refreshing also starts a new session. |
+
+With dice sounds on, adjusting the Dice Sounds slider previews the effect without rolling. **Reset levels** restores the original mix (95% master, 90% dice, 90% music). When opening the game directly from a local file, the maximum volume is limited to the original recording level.
 
 The newest roll appears on the left. The counter includes every roll since the last reset. The interface follows your device’s reduced motion preference.
 

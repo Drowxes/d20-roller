@@ -203,3 +203,71 @@ li[data-face="1"] { border-bottom-color:#ff7676 }
 
 li[data-face] small { font:600 10px system-ui; letter-spacing:0; text-transform:none }
 @media (max-width:620px) { li[data-face] small { font-size:9px } }
+
+/* Moonlit audio panel */
+#mixer {
+  width:min(382px,94vw);
+  max-height:94svh;
+  padding:24px clamp(16px,5vw,32px);
+  color:#fff0cc;
+  background:radial-gradient(ellipse at top,#30295a,#11102e 70%);
+  border:3px double #f6cf87;
+  border-radius:16px;
+  box-shadow:0 18px 60px #05031acc,inset 0 0 30px #070417;
+}
+#mixer::backdrop { background:#05051ab8; backdrop-filter:blur(4px) }
+#mixer h2 { margin:0; text-align:center; font-size:28px; font-variant:small-caps; letter-spacing:.04em }
+.channel {
+  display:grid;
+  grid-template-columns:1fr 52px 54px;
+  align-items:center;
+  text-align:left;
+  font-weight:bold;
+  font-size:17px;
+}
+.channel span { grid-column:3; text-align:right; font:600 14px system-ui; color:#ffdc93 }
+.channel button, .mix-actions button {
+  border:1px solid #caa97899;
+  border-radius:7px;
+  background:#0b0b26;
+  min-height:44px;
+  font:600 14px system-ui;
+}
+.channel button[aria-pressed=true] { background:#174568; border-color:#82ebff; color:#c3faff }
+.channel input {
+  grid-column:1/-1;
+  appearance:none;
+  width:100%;
+  height:44px;
+  margin:0;
+  cursor:pointer;
+  accent-color:#ffc760;
+  background:linear-gradient(to right,#ffd790 var(--fill),#575379 var(--fill)) center/100% 5px no-repeat;
+}
+.channel input:focus-visible { outline:2px solid #fff; border-radius:6px }
+.channel input::-webkit-slider-thumb {
+  appearance:none;
+  width:18px; height:18px;
+  background:linear-gradient(135deg,#d8ffff,#47dfff 46%,#1557a8 50%,#102053);
+  border:2px solid #ffdd90; border-radius:3px;
+  transform:rotate(45deg);
+  box-shadow:0 0 10px #23d9ff88;
+}
+.channel input::-moz-range-thumb {
+  width:16px; height:16px; background:#35ceff;
+  border:2px solid #ffdd90; border-radius:3px; transform:rotate(45deg);
+}
+.mix-actions { display:flex; gap:12px; margin-top:12px }
+.mix-actions button { flex:1 }
+#done { background:linear-gradient(#ffedbb,#ffbe5a); color:#30162b; border-color:#fff1cd }
+#mixer button:hover { filter:brightness(1.2) }
+@media (max-width:375px) {
+  header strong small { display:none }
+  .audio-controls { gap:4px }
+}
+@media (max-height:460px) and (min-width:520px) {
+  #mixer { width:min(600px,94vw); padding:12px 22px }
+  .channel { grid-template-columns:124px 54px 1fr 52px; gap:10px; margin-top:4px }
+  .channel span { grid-area:1 / 4 }
+  .channel input { grid-area:1 / 3 }
+}
