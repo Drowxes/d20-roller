@@ -224,12 +224,25 @@ const soundtrack = new Audio();
 soundtrack.preload = 'none';
 soundtrack.src = 'audio/castle.mp3?mix=2';
 soundtrack.loop = true;
-const clatter = new Audio('audio/roll.mp3?mix=2');
+const clatter = new Audio('audio/roll.mp3?v=050b');
+clatter.preload = 'auto';
+let soundAttempt = 0;
+let noteTimer;
+
+function audioNotice(message) {
+  const note = get('audioNote');
+  (mixer.open ? mixer : document.body).append(note);
+  note.textContent = message;
+  note.hidden = false;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { note.hidden = true; }, 4500);
+}
 
 function render({ count = 0, recent = [] } = {}) {
   historyEntries = recent;
   showDice(recent[0], Boolean(count && !reducedMotion.matches));
   document.querySelector('#count').textContent = count + (count === 1 ? ' roll' : ' rolls');
+  get('mean').textContent = 'Average ' + (session.stats().average?.toFixed(2) ?? '—');
   clearButton.disabled = !count;
   const latest = recent[0];
   const list = document.querySelector('ol');
@@ -346,6 +359,7 @@ function syncSwitches() {
 syncSwitches();
 document.querySelector('#settings').onclick = () => mixer.showModal();
 document.querySelector('#done').onclick = () => mixer.close();
+mixer.addEventListener('close', () => document.body.append(get('audioNote')));
 document.querySelector('#defaults').onclick = () => {
   levels.forEach(slider => slider.value = slider.defaultValue);
   updateLevels();
@@ -355,16 +369,30 @@ for (const slider of levels) {
   slider.oninput = updateLevels;
   slider.onchange = saveLevels;
 }
-function playDice() {
-  if (sound.getAttribute('aria-pressed') === 'true') {
-    clatter.currentTime = 0;
-    playClip(clatter, sound);
+async function playDice() {
+  if (sound.getAttribute('aria-pressed') !== 'true') return;
+  const attempt = ++soundAttempt;
+  connectMixer(clatter);
+  if (clatter.muted) {
+    audioNotice('Raise Master Volume and Dice Sounds in Audio Settings.');
+    return;
   }
+  // A failed media request must never change the player's mute preference.
+  for (let retry = 0; retry < 2; retry++) {
+    try {
+      if (retry || clatter.error) clatter.src = 'audio/roll.mp3?retry=' + Date.now();
+      clatter.currentTime = 0;
+      await clatter.play();
+      if (attempt === soundAttempt) get('audioNote').hidden = true;
+      return;
+    } catch (error) {
+      if (attempt !== soundAttempt) return;
+      if (error.name === 'NotAllowedError') break;
+    }
+  }
+  audioNotice('Dice audio unavailable. Tap the die to retry.');
 }
-diceSwitch.onclick = () => {
-  sound.click();
-  playDice();
-};
+diceSwitch.onclick = () => sound.click();
 musicSwitch.onclick = () => music.click();
 diceLevel.addEventListener('change', playDice);
 
@@ -372,13 +400,19 @@ function toggleSound() {
   const enabled = sound.getAttribute('aria-pressed') !== 'true';
   sound.setAttribute('aria-pressed', String(enabled));
   try { localStorage.setItem(soundKey, String(enabled)); } catch { /* Session only. */ }
-  if (!enabled) clatter.pause();
+  if (enabled) playDice();
+  else {
+    soundAttempt++;
+    clatter.pause();
+    get('audioNote').hidden = true;
+  }
 }
 
-function playClip(clip, button) {
+function playMusic() {
+  const clip = soundtrack, button = music;
   connectMixer(clip);
   clip.play().catch(error => {
-    // A quick second roll or a pause can interrupt pending playback.
+    // A pause can interrupt pending playback.
     if (error.name === 'AbortError') return;
     button.setAttribute('aria-pressed', 'false');
     syncSwitches();
@@ -390,7 +424,7 @@ music.addEventListener('click', event => {
   const enabled = music.getAttribute('aria-pressed') !== 'true';
   music.setAttribute('aria-pressed', String(enabled));
   syncSwitches();
-  if (enabled) playClip(soundtrack, music);
+  if (enabled) playMusic();
   else soundtrack.pause();
   if (event.detail > 0) rollButton.focus({preventScroll: true});
 });

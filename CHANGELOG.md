@@ -2,6 +2,7 @@
 
 ## 0.5.0 (unreleased)
 
+- Retry failed startup assets, keep dice audio enabled on playback errors and show the average beside Roll stats.
 - Build a mix of 2–12 dice, add all faces and apply one modifier.
 - View session statistics and the breakdown of the last five rolls.
 - Add Rogue, Druid, Bard and Frost skins.

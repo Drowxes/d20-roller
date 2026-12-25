@@ -16,7 +16,7 @@ Roll one of seven crystal dice against a moonlit castle backdrop. The newest res
 
 Choose **Mix dice** and try 2D6, 3D8 or 2D6 + D4. Use the plus and minus buttons to build a mix of 2–12 dice, then choose **Use mix** and roll. The app adds every face and applies the modifier once. D20s in a mix contribute their face value. Select Normal, Advantage or Disadvantage to return to a single die type.
 
-**Stats** shows the session average, highest and lowest final totals, and kept natural 1s and 20s from D20 checks. The five most recent entries show the individual faces. Clear or refresh to reset the session.
+Below the roll button, **Average** shows the mean of all final totals this session. Select **Roll stats** to see the session average, highest and lowest final totals, and kept natural 1s and 20s from D20 checks. The five most recent entries show the individual faces. Clear or refresh to reset the session.
 
 Four additional skins are available in the job menu — Rogue, Druid, Bard and Frost.
 

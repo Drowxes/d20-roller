@@ -4,12 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>D20 Roller · Drowxes</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="dice.js" defer></script>
-  <script src="crystal.js" defer></script>
-  <script src="script.js" defer></script>
+  <style>
+    body:not(.ready) { background:#0a0a2c; color:#fff5db }
+    body:not(.ready) > :not(#loading) { display:none }
+    #loading { text-align:center; margin:40vh auto; color:#ffdb87 }
+    #loading a { color:inherit }
+  </style>
+  <link rel="stylesheet" href="style.css?v=050b" id="theme">
+  <script>
+    // Keep the splash until styling and all three dependent scripts are ready.
+    const theme = document.getElementById('theme');
+    function loadAsset(url) {
+      return new Promise((resolve,reject) => {
+        const asset = document.createElement('script');
+        asset.onload = resolve;
+        asset.onerror = reject;
+        asset.src = url;
+        document.head.append(asset);
+      });
+    }
+    async function retry(load) {
+      try { await load('?v=050b'); }
+      catch {
+        await new Promise(resolve => setTimeout(resolve,350));
+        await load('?retry=' + Date.now());
+      }
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
+      const splash = document.getElementById('loading');
+      try {
+        const styled = () => getComputedStyle(document.documentElement).getPropertyValue('--roller-theme').trim() === 'ready';
+        if (!styled()) {
+          await new Promise((resolve,reject) => {
+            theme.onload = resolve;
+            theme.onerror = reject;
+            theme.href = 'style.css?retry=' + Date.now();
+          });
+        }
+        if (!styled()) throw new Error('Styles unavailable');
+        await Promise.all(['dice.js','crystal.js'].map(file => retry(q => loadAsset(file+q))));
+        await retry(q => loadAsset('script.js'+q));
+        if (!document.querySelector('ol li')) throw new Error('Incomplete startup');
+        splash.remove();
+        document.body.classList.add('ready');
+      } catch {
+        splash.innerHTML = 'Could not load the roller. <a href="">Try again</a>';
+      }
+    });
+  </script>
 </head>
 <body>
+  <div id="loading" role="status">✦ Loading the roller… <noscript>Enable JavaScript to play.</noscript></div>
+  <div id="audioNote" role="status" hidden></div>
   <div class="sky" aria-hidden="true"></div>
   <header>
     <strong><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
@@ -72,7 +118,7 @@
     <div class="actions"><button id="cancel">Cancel</button><button id="empty">Reset</button><button id="apply">Use mix</button></div>
   </dialog>
   <dialog id="report" class="panel" aria-labelledby="statsTitle">
-    <h2 id="statsTitle">Session stats</h2>
+    <h2 id="statsTitle">Roll statistics</h2>
     <p>Final totals across all rolls since Clear or refresh.</p>
     <div id="metrics"></div>
     <h3>Recent rolls</h3>
@@ -120,7 +166,8 @@
     <output class="sr"></output>
   </main>
   <footer>
-    <div class="summary"><button id="stats" aria-haspopup="dialog">▥ Stats</button><span id="count">0 rolls</span><button id="clear" aria-label="Clear history and roll count" disabled>Clear</button></div>
+    <div class="summary"><button id="stats" aria-haspopup="dialog">▥ Roll stats</button>
+      <div class="totals"><span id="count">0 rolls</span><span id="mean">Average —</span></div><button id="clear" aria-label="Clear history and roll count" disabled>Clear</button></div>
     <ol aria-label="Recent rolls, newest first"></ol>
   </footer>
 </body>
