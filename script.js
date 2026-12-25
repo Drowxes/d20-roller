@@ -52,6 +52,7 @@ skin.onchange = () => {
   refreshSkin();
 };
 dieType.onchange = () => {
+  if (mode === 'mix') mode = 'normal';
   sides = Number(dieType.value.slice(1));
   showDice();
   statusText.textContent = dieType.value + ', ' + hints[mode];
@@ -60,7 +61,89 @@ const crystals = [...die.querySelectorAll('.crystal')];
 const modes = document.querySelectorAll('[data-mode]');
 const hints = { normal: 'Roll to begin', advantage: 'Keep the higher die', disadvantage: 'Keep the lower die' };
 
+let pool = [6,6], draft = [];
+const get = id => document.getElementById(id);
+const builder = get('builder');
+const report = get('report');
+let historyEntries = [];
+
+function notation(dice) {
+  return dieSizes.map(size => {
+    const n = dice.filter(d => d === size).length;
+    return n ? (n === 1 ? '' : n) + 'D' + size : '';
+  }).filter(Boolean).join(' + ');
+}
+
+function updateBuilder() {
+  for (const size of dieSizes) {
+    const count = draft.filter(d => d === size).length;
+    get('qty'+size).textContent = count;
+    get('less'+size).disabled = !count;
+    get('more'+size).disabled = draft.length >= 12;
+  }
+  get('apply').disabled = draft.length < 2;
+  get('formula').textContent = (notation(draft) || 'Choose dice') + ' · ' + draft.length + '/12';
+}
+
+for (const size of dieSizes) {
+  const row = document.createElement('div');
+  row.innerHTML = '<b>D'+size+'</b><button id="less'+size+'" aria-label="Remove D'+size+'">−</button>' +
+    '<span id="qty'+size+'"></span><button id="more'+size+'" aria-label="Add D'+size+'">+</button>';
+  get('sizes').append(row);
+  get('more'+size).onclick = () => { draft.push(size); updateBuilder(); };
+  get('less'+size).onclick = () => { draft.splice(draft.indexOf(size),1); updateBuilder(); };
+}
+get('mix').onclick = () => {
+  draft = pool.slice();
+  updateBuilder();
+  builder.showModal();
+};
+get('empty').onclick = () => { draft = []; updateBuilder(); };
+get('cancel').onclick = () => builder.close();
+get('quick').querySelectorAll('button').forEach((button,i) => {
+  button.onclick = () => { draft = [[6,6],[8,8,8],[4,6,6]][i]; updateBuilder(); };
+});
+get('apply').onclick = () => {
+  pool = draft.slice().sort((a,b) => a-b);
+  mode = 'mix';
+  builder.close();
+  showDice();
+  statusText.textContent = notation(pool);
+  rollButton.focus({preventScroll:true});
+};
+
+get('stats').onclick = () => {
+  const {count,low,high,average,successes,failures} = session.stats();
+  get('metrics').replaceChildren();
+  for (const [label,value] of Object.entries({
+    Rolls:count, Average:average?.toFixed(2), Highest:high, Lowest:low,
+    'Natural 20':successes, 'Natural 1':failures
+  })) {
+    const metric = document.createElement('div');
+    metric.textContent = label;
+    const digit = document.createElement('b');
+    digit.textContent = value ?? '—';
+    metric.append(digit);
+    get('metrics').append(metric);
+  }
+  get('log').textContent = historyEntries.length ? '' : 'Roll to begin';
+  for (const entry of historyEntries) {
+    const row = document.createElement('div');
+    const mix = entry.mode === 'mix';
+    const title = document.createElement('b');
+    title.textContent = (mix ? notation(entry.sides) : 'D'+entry.sides+' · '+entry.mode) + ' → ' + entry.total;
+    row.append(title, document.createElement('br'));
+    if (mix) row.append(entry.faces.join(' + ') + ' = ' + entry.value + ' · ');
+    else if (entry.faces.length > 1) row.append(entry.faces.join(' / ') + ' · ');
+    row.append(entry.outcome || equation(entry) + ' = ' + entry.total);
+    get('log').append(row);
+  }
+  report.showModal();
+};
+get('closeStats').onclick = () => report.close();
+
 function describe(entry) {
+  if (entry?.mode === 'mix') return entry.faces.join(' plus ') + '. ';
   if (!entry || entry.mode === 'normal') return '';
   return entry.mode + ', rolled ' + entry.faces.join(' and ') + ', kept ' + entry.value + '. ';
 }
@@ -69,7 +152,7 @@ function paintDice(time = 1, variation = 0) {
   crystals.forEach((crystal, i) => {
     if (crystal.hidden) return;
     const progress = Math.min(1, time / (i ? 1 : .92));
-    Crystal.paint(crystal.querySelector('canvas'), sides, skin.value,
+    Crystal.paint(crystal.querySelector('canvas'), mode === 'mix' ? pool[i] : sides, skin.value,
       displayed?.faces[i] ?? '?', progress, i, variation);
   });
 }
@@ -77,14 +160,28 @@ function paintDice(time = 1, variation = 0) {
 function showDice(entry, animate = false) {
   cancelAnimationFrame(frame);
   displayed = entry;
-  const dual = mode !== 'normal';
+  const mixed = mode === 'mix';
+  dieType.value = mixed ? 'Mix' : 'D' + sides;
+  const dual = !mixed && mode !== 'normal';
+  const amount = mixed ? pool.length : dual ? 2 : 1;
+  while (crystals.length < amount) {
+    const extra = crystals[1].cloneNode(true);
+    crystals.push(extra);
+    die.append(extra);
+  }
+  get('mix').setAttribute('aria-pressed', String(mixed));
+  for (const option of modes) option.setAttribute('aria-pressed', String(option.dataset.mode === mode));
+  die.classList.toggle('pool',mixed);
+  const columns = amount <= 3 ? amount : amount <= 4 ? 2 : amount <= 9 ? 3 : 4;
+  die.style.setProperty('--cols',columns);
+  die.style.setProperty('--rows',Math.ceil(amount/columns));
   die.classList.toggle('dual', dual);
-  rollButton.textContent = 'Roll ' + (dual ? '2' : '') + 'D' + sides;
+  rollButton.textContent = mixed ? 'Roll '+amount+' dice' : 'Roll ' + (dual ? '2' : '') + 'D' + sides;
   die.setAttribute('aria-label', rollButton.textContent + ' ' + mode);
   crystals.forEach((crystal, i) => {
-    crystal.hidden = i === 1 && !dual;
+    crystal.hidden = i >= amount;
     crystal.querySelector('.number').textContent = entry?.faces[i] ?? '?';
-    crystal.classList.toggle('discarded', Boolean(entry && i !== entry.kept));
+    crystal.classList.toggle('discarded', Boolean(entry && dual && i !== entry.kept));
     crystal.classList.toggle('kept', Boolean(entry && dual && i === entry.kept));
     crystal.dataset.face = entry?.kept === i ? entry.value : '';
   });
@@ -101,6 +198,10 @@ function showDice(entry, animate = false) {
     }
     tick(start);
   } else paintDice();
+  if (mixed) {
+    result.textContent = entry ? equation(entry) + ' = ' + entry.total : notation(pool);
+    return;
+  }
   result.textContent = !entry ? hints[mode] : entry.natural
     ? 'Natural ' + entry.value + ' · ' + entry.outcome
     : equation(entry) + ' = ' + entry.total;
@@ -126,6 +227,7 @@ soundtrack.loop = true;
 const clatter = new Audio('audio/roll.mp3?mix=2');
 
 function render({ count = 0, recent = [] } = {}) {
+  historyEntries = recent;
   showDice(recent[0], Boolean(count && !reducedMotion.matches));
   document.querySelector('#count').textContent = count + (count === 1 ? ' roll' : ' rolls');
   clearButton.disabled = !count;
@@ -138,11 +240,13 @@ function render({ count = 0, recent = [] } = {}) {
     if (entry) {
       const type = document.createElement('span');
       type.className = 'history-type';
-      type.textContent = 'D' + entry.sides;
+      type.textContent = entry.mode === 'mix'
+        ? new Set(entry.sides).size === 1 ? notation(entry.sides) : entry.faces.length + ' dice'
+        : 'D' + entry.sides;
       item.append(type);
       const math = document.createElement('small');
       math.textContent = entry.outcome || equation(entry);
-      if (entry.faces.length === 2) {
+      if (entry.mode !== 'mix' && entry.faces.length === 2) {
         const pair = document.createElement('span');
         pair.className = 'pair';
         pair.append(entry.mode === 'advantage' ? '↑' : '↓');
@@ -162,7 +266,7 @@ function render({ count = 0, recent = [] } = {}) {
     else item.setAttribute('aria-hidden', 'true');
     list.append(item);
   }
-  statusText.textContent = count ? 'Roll ' + count + ', D' + sides + ', ' + describe(latest) + result.textContent : 'Ready to roll';
+  statusText.textContent = count ? 'Roll ' + count + ', ' + (mode === 'mix' ? notation(pool) : 'D' + sides) + ', ' + describe(latest) + result.textContent : 'Ready to roll';
 }
 
 // Remember the dice toggle. Storage may be blocked in private browsing.
@@ -293,7 +397,7 @@ music.addEventListener('click', event => {
 
 function roll() {
   // Calculate once per action. Effects never change the result.
-  render(session.roll(modifier, mode, sides));
+  render(session.roll(modifier, mode, mode === 'mix' ? pool : sides));
   playDice();
 }
 
@@ -312,7 +416,7 @@ clearButton.addEventListener('click', () => {
   rollButton.focus({preventScroll: true});
 });
 document.addEventListener('keydown', event => {
-  if (!mixer.open && event.code === 'Space' && event.target === document.body) {
+  if (!document.querySelector('dialog[open]') && event.code === 'Space' && event.target === document.body) {
     event.preventDefault();
     if (!event.repeat) roll();
   }

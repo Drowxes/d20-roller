@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.5.0 (unreleased)
+
+- Build a mix of 2–12 dice, add all faces and apply one modifier.
+- View session statistics and the breakdown of the last five rolls.
+- Add Rogue, Druid, Bard and Frost skins.
+
+## 0.4.0 — The Arcane Arsenal
 
 - Add D4, D6, D8, D10, D12 and D100 alongside D20 and label each roll in history.
 - Add Warrior, Archer, Mage and Cleric skins with a saved preference.

@@ -133,3 +133,39 @@ test('every die supports high and low selection, with a mixed history', () => {
   }
   assert.equal(session.roll().count,16);
 });
+
+test('mixed dice sum all faces once and ignore D20 check rules', () => {
+  const samples = [0,.99,.99];
+  const game = createSession(() => samples.shift());
+  const dice = [4,6,20];
+  const result = game.roll(-2,'mix',dice);
+  dice.pop();
+  assert.deepEqual(result.sides,[4,6,20]);
+  assert.deepEqual(result.faces,[1,6,20]);
+  assert.equal(result.total,25);
+  assert.equal(result.natural,false);
+  assert.equal(result.count,1);
+});
+
+test('reject invalid pools before drawing and allow twelve dice', () => {
+  let drawn = 0;
+  const game = createSession(() => { drawn++; return .999; });
+  for (const pool of [[],[6],[4,5],Array(13).fill(6),20]) {
+    assert.throws(() => game.roll(0,'mix',pool), RangeError);
+  }
+  assert.equal(drawn,0);
+  assert.equal(game.roll(20,'mix',Array(12).fill(100)).total,1220);
+});
+
+test('stats include rolls beyond history, with only kept naturals counted', () => {
+  const samples = [0,.99,0,.99,0,0,0,0,0];
+  const game = createSession(() => samples.shift());
+  const empty = game.stats();
+  game.roll(0,'advantage');
+  game.roll(0,'disadvantage');
+  game.roll(-10,'mix',[6,6]);
+  for (let i=0;i<3;i++) game.roll(0,'normal',4);
+  assert.deepEqual(game.stats(), {count:6, low:-8, high:20, average:16/6, successes:1, failures:1});
+  game.clear();
+  assert.deepEqual(game.stats(),empty);
+});

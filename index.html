@@ -14,7 +14,7 @@
   <header>
     <strong><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
       <path fill="none" stroke="currentColor" stroke-width="1.8" d="M16 1 30 9V23L16 31 2 23V9Z M2 9 16 6 30 9 25 22 16 31 7 22Z M7 22 16 6 25 22Z M16 1V6M2 23 7 22M25 22 30 23"/>
-    </svg>Drowxes <small>v0.4.0</small></strong>
+    </svg>Drowxes <small>v0.5.0</small></strong>
     <div class="audio-controls">
     <button id="music" aria-label="Background music" aria-pressed="false" title="Toggle background music">
       <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
@@ -63,20 +63,38 @@
       <button id="done">Done</button>
     </div>
   </dialog>
+  <dialog id="builder" class="panel" aria-labelledby="buildTitle">
+    <h2 id="buildTitle">Mix dice</h2>
+    <p>Choose 2–12 dice. Add every face, then apply your modifier once.</p>
+    <div id="quick"><button>2D6</button><button>3D8</button><button>2D6 + D4</button></div>
+    <div id="sizes"></div>
+    <p id="formula" aria-live="polite"></p>
+    <div class="actions"><button id="cancel">Cancel</button><button id="empty">Reset</button><button id="apply">Use mix</button></div>
+  </dialog>
+  <dialog id="report" class="panel" aria-labelledby="statsTitle">
+    <h2 id="statsTitle">Session stats</h2>
+    <p>Final totals across all rolls since Clear or refresh.</p>
+    <div id="metrics"></div>
+    <h3>Recent rolls</h3>
+    <div id="log"></div>
+    <button id="closeStats">Done</button>
+  </dialog>
   <main>
     <h1>D20 Roller</h1>
     <div class="loadout">
       <label>
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 30 9V23L16 31 2 23V9Z M2 9 16 6 30 9 25 22 16 31 7 22Z M7 22 16 6 25 22Z"/></svg>
         <select id="sides" aria-label="Die type">
-          <option>D4</option><option>D6</option><option>D8</option><option>D10</option>
+          <option hidden disabled>Mix</option><option>D4</option><option>D6</option><option>D8</option><option>D10</option>
           <option>D12</option><option selected>D20</option><option>D100</option>
         </select>
       </label>
+      <button id="mix" aria-pressed="false" aria-haspopup="dialog">Mix dice</button>
       <label>
         <svg viewBox="-16 -16 32 32" aria-hidden="true"><path id="emblem"/></svg>
         <select id="skin" aria-label="Job skin">
           <option>Warrior</option><option>Archer</option><option selected>Mage</option><option>Cleric</option>
+          <option>Rogue</option><option>Druid</option><option>Bard</option><option>Frost</option>
         </select>
       </label>
     </div>
@@ -102,7 +120,7 @@
     <output class="sr"></output>
   </main>
   <footer>
-    <div class="summary"><span>Recent rolls</span><span id="count">0 rolls</span><button id="clear" aria-label="Clear history and roll count" disabled>Clear</button></div>
+    <div class="summary"><button id="stats" aria-haspopup="dialog">▥ Stats</button><span id="count">0 rolls</span><button id="clear" aria-label="Clear history and roll count" disabled>Clear</button></div>
     <ol aria-label="Recent rolls, newest first"></ol>
   </footer>
 </body>

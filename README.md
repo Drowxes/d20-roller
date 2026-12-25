@@ -12,13 +12,21 @@ Roll one of seven crystal dice against a moonlit castle backdrop. The newest res
 2. Open `index.html` in a modern browser. Keep the files together so the page can load the art, styles and scripts.
 3. Choose a die and job skin above the roll modes. Tap the crystal or the gold roll button.
 
+### Custom rolls and session stats · v0.5.0
+
+Choose **Mix dice** and try 2D6, 3D8 or 2D6 + D4. Use the plus and minus buttons to build a mix of 2–12 dice, then choose **Use mix** and roll. The app adds every face and applies the modifier once. D20s in a mix contribute their face value. Select Normal, Advantage or Disadvantage to return to a single die type.
+
+**Stats** shows the session average, highest and lowest final totals, and kept natural 1s and 20s from D20 checks. The five most recent entries show the individual faces. Clear or refresh to reset the session.
+
+Four additional skins are available in the job menu — Rogue, Druid, Bard and Frost.
+
 ### The Arcane Arsenal · v0.4.0
 
 Choose a D4, D6, D8, D10, D12, D20 or D100. Each rolls from 1 to its number of sides. The D100 rolls a single percentile value from 1 through 100. All three modes work with every die. History records the die type alongside each calculation.
 
 The Warrior sword, Archer bow, Mage star and Cleric sun change the crystal's appearance. Your browser saves your skin when local storage is available. Skins never affect the odds. Turn on reduced motion in your device settings to skip the tumble.
 
-Only the D20 has automatic successes and failures. On all other dice the modifier always applies, even on a 1 or 20.
+Only a D20 check has automatic successes and failures. On all other dice the modifier always applies, even on a 1 or 20.
 
 ### Roll modes · v0.3.0
 
@@ -77,5 +85,5 @@ The tests cover every face on all seven dice, repeated results, history order, m
 - [x] Single D20, roll history, sound and mobile controls
 - [x] Natural 1 and 20 indicators, plus roll modifiers
 - [x] Advantage and disadvantage
-- [x] Seven dice types and four job skins
-- [ ] Roll statistics
+- [x] Seven dice types and eight skins
+- [x] Mixed dice, multiple dice and roll statistics
