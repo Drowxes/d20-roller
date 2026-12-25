@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 — The Threads of Fate
 
 - Choose Normal, Advantage or Disadvantage. Only the kept die can trigger a natural result.
 - Animate both dice and show the kept and discarded faces in history.
