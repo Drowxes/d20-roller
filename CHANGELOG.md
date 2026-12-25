@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.1 (in review)
+## 0.2.0 (unreleased)
+
+- Add a modifier from −20 to +20 with a reset button.
+- Show the die face, total and calculation separately.
+- Treat natural 1s and 20s as automatic failures and successes, skipping modifiers.
+- Add separate controls for the crystal roll effect and looping castle soundtrack.
+- Add a fantasy settings panel with saved master, dice and music levels, a dice sound preview and a reset button.
+- Rebalance music and dice at 256 kbps, limiting loud impacts for clearer playback.
+- Keep each calculation in the last five rolls.
+- Add tests for modifiers, natural rolls and invalid input.
+
+## 0.1.0
 
 - Roll a D20 by clicking the crystal, using the roll button or pressing Space.
 - Show the last five results, highlight the newest and count all rolls until Clear or refresh.

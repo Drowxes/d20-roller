@@ -3,13 +3,23 @@ function createSession(random = () => Math.random()) {
   let count = 0;
   const recent = [];
 
-  function roll() {
+  function roll(modifier = 0) {
+    if (!Number.isInteger(modifier) || Math.abs(modifier) > 20) {
+      throw new RangeError('Choose a whole-number modifier from -20 to 20');
+    }
     // Random starts at 0 and stays below 1. Shift 0–19 to 1–20.
     const value = Math.floor(random() * 20) + 1;
-    recent.unshift(value);
+    // House rule: a natural result takes priority over bonuses and penalties.
+    const natural = value === 20 || value === 1;
+    const applied = natural ? 0 : modifier;
+    const outcome = value === 20 ? 'Success' : value === 1 ? 'Failure' : null;
+    const result = Object.freeze({
+      value, modifier: applied, total: value + applied, natural, outcome
+    });
+    recent.unshift(result);
     if (recent.length > 5) recent.pop();
     count++;
-    return { value, count, recent: recent.slice() };
+    return { ...result, count, recent: recent.slice() };
   }
 
   function clear() {

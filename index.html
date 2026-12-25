@@ -13,15 +13,55 @@
   <header>
     <strong><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
       <path fill="none" stroke="currentColor" stroke-width="1.8" d="M16 1 30 9V23L16 31 2 23V9Z M2 9 16 6 30 9 25 22 16 31 7 22Z M7 22 16 6 25 22Z M16 1V6M2 23 7 22M25 22 30 23"/>
-    </svg>Drowxes <small>v0.1</small></strong>
-    <button id="sound" aria-label="Sound" aria-pressed="false" title="Toggle sound">
+    </svg>Drowxes <small>v0.2.0</small></strong>
+    <div class="audio-controls">
+    <button id="music" aria-label="Background music" aria-pressed="false" title="Toggle background music">
+      <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+        <path d="M8 17V6L20 3V14M8 10L20 7"/>
+        <ellipse cx="5" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="14.5" rx="3" ry="2.5"/>
+        <path class="off" d="M2 2L22 22"/>
+      </svg>
+    </button>
+    <button id="sound" aria-label="Dice sounds" aria-pressed="false" title="Toggle dice sounds">
       <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" aria-hidden="true">
         <path d="M2 9H6L12 4V20L6 15H2Z"/>
         <path class="off" d="m16 9 6 6m0-6-6 6"/>
         <path class="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/>
       </svg>
     </button>
+      <button id="settings" aria-haspopup="dialog" aria-label="Audio settings" title="Audio settings">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>
+          <path stroke-width="3" d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>
+        </svg>
+      </button>
+    </div>
   </header>
+  <dialog id="mixer" aria-labelledby="mix-title">
+    <h2 id="mix-title">Audio Settings</h2>
+    <div class="ornament" aria-hidden="true">✦</div>
+    <div class="channel">
+      <label for="masterLevel">Master Volume</label>
+      <span id="masterPercent"></span>
+      <input type="range" id="masterLevel" min="0" max="100" value="95">
+    </div>
+    <div class="channel">
+      <label for="diceLevel">Dice Sounds</label>
+      <button id="diceSwitch" aria-label="Dice sounds" aria-pressed="false">Off</button>
+      <span id="dicePercent"></span>
+      <input type="range" id="diceLevel" min="0" max="100" value="90">
+    </div>
+    <div class="channel">
+      <label for="musicLevel">Music</label>
+      <button id="musicSwitch" aria-label="Music" aria-pressed="false">Off</button>
+      <span id="musicPercent"></span>
+      <input type="range" id="musicLevel" min="0" max="100" value="90">
+    </div>
+    <div class="mix-actions">
+      <button id="defaults">Reset levels</button>
+      <button id="done">Done</button>
+    </div>
+  </dialog>
   <main>
     <h1>D20 Roller</h1>
     <div class="ornament" aria-hidden="true">✦</div>
@@ -56,6 +96,14 @@
       </svg>
       <span id="number">?</span>
     </button>
+    <div id="result">Roll to begin</div>
+    <div class="modifier" role="group" aria-label="Modifier for the next roll">
+      <span>Modifier</span>
+      <button id="minus" aria-label="Decrease modifier">−</button>
+      <strong id="bonus" aria-live="polite">0</strong>
+      <button id="plus" aria-label="Increase modifier">+</button>
+      <button id="reset" aria-label="Reset modifier" title="Reset modifier">↺</button>
+    </div>
     <button id="roll">Roll D20</button>
     <div class="hint">Press <kbd>Space</kbd> to roll</div>
     <output class="sr"></output>

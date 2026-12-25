@@ -5,66 +5,198 @@ const sound = document.querySelector('#sound');
 const clearButton = document.querySelector('#clear');
 const statusText = document.querySelector('output');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let modifier = 0;
+const result = document.querySelector('#result');
+const minus = document.querySelector('#minus');
+const plus = document.querySelector('#plus');
+const reset = document.querySelector('#reset');
+
+function adjust(next, event) {
+  modifier = next;
+  document.querySelector('#bonus').textContent = next > 0 ? '+' + next : next;
+  minus.disabled = next === -20;
+  plus.disabled = next === 20;
+  reset.disabled = next === 0;
+  if (event.detail > 0 || event.currentTarget.disabled) {
+    rollButton.focus({preventScroll: true});
+  }
+}
+minus.onclick = event => adjust(modifier - 1, event);
+plus.onclick = event => adjust(modifier + 1, event);
+reset.onclick = event => adjust(0, event);
+reset.disabled = true;
+
+function equation({value, modifier}) {
+  return value + (modifier < 0 ? ' − ' : ' + ') + Math.abs(modifier);
+}
+
 let tumble;
-let audio;
+const music = document.querySelector('#music');
+const soundtrack = new Audio();
+soundtrack.preload = 'none';
+soundtrack.src = 'audio/castle.mp3?mix=2';
+soundtrack.loop = true;
+const clatter = new Audio('audio/roll.mp3?mix=2');
 
 function render({ value = '?', count = 0, recent = [] } = {}) {
   document.querySelector('#number').textContent = value;
   document.querySelector('#count').textContent = count + (count === 1 ? ' roll' : ' rolls');
   clearButton.disabled = !count;
+  const latest = recent[0];
+  const special = latest?.natural ? 'Natural ' + value + ' · ' + latest.outcome : '';
+  die.dataset.face = value;
+  result.textContent = latest
+    ? special || equation(latest) + ' = ' + latest.total
+    : 'Roll to begin';
   const list = document.querySelector('ol');
   list.replaceChildren();
   for (let i = 0; i < 5; i++) {
     const item = document.createElement('li');
-    if (recent[i]) item.textContent = recent[i];
+    const entry = recent[i];
+    if (entry) {
+      const math = document.createElement('small');
+      math.textContent = entry.outcome || equation(entry);
+      item.append(String(entry.total), math);
+      if (entry.natural) item.dataset.face = entry.value;
+      item.setAttribute('aria-label', entry.natural
+        ? 'Natural ' + entry.value + ', ' + entry.outcome
+        : equation(entry) + ' equals ' + entry.total);
+    }
     else item.setAttribute('aria-hidden', 'true');
     list.append(item);
   }
-  statusText.textContent = count ? 'Roll ' + count + ' landed on ' + value : 'Ready to roll';
+  statusText.textContent = count ? 'Roll ' + count + ', ' + result.textContent : 'Ready to roll';
 }
 
-// Only remember the sound setting. Storage may be blocked in private browsing.
+// Remember the dice toggle. Storage may be blocked in private browsing.
 const soundKey = 'd20.sound';
 try {
   sound.setAttribute('aria-pressed', String(localStorage.getItem(soundKey) === 'true'));
 } catch { /* Start muted. */ }
 
+// Store the three percentages separately from the on/off switches.
+const mixer = document.querySelector('#mixer');
+const levels = [...mixer.querySelectorAll('input')];
+const [masterLevel, diceLevel, musicLevel] = levels;
+const diceSwitch = document.querySelector('#diceSwitch');
+const musicSwitch = document.querySelector('#musicSwitch');
+let context;
+const gains = new Map();
+
+function updateLevels() {
+  for (const slider of levels) {
+    const percent = slider.value + '%';
+    slider.style.setProperty('--fill', percent);
+    slider.setAttribute('aria-valuetext', percent);
+    document.getElementById(slider.id.replace('Level', 'Percent')).textContent = percent;
+  }
+  for (const [clip, slider] of [[clatter, diceLevel], [soundtrack, musicLevel]]) {
+    // Unity at the previous mix. Full scale adds about 1.36 dB.
+    const amount = masterLevel.valueAsNumber * slider.valueAsNumber / (95 * 90);
+    const gain = gains.get(clip);
+    if (gain) {
+      gain.gain.setTargetAtTime(amount, context.currentTime, 0.01);
+    } else {
+      clip.volume = Math.min(1, amount);
+    }
+    clip.muted = amount === 0;
+  }
+}
+
+function saveLevels() {
+  try {
+    localStorage.setItem('d20.levels', JSON.stringify(levels.map(s => s.valueAsNumber)));
+  } catch { /* Storage is optional. */ }
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem('d20.levels'));
+  if (Array.isArray(saved) && saved.length === 3 &&
+      saved.every(n => Number.isInteger(n) && n >= 0 && n <= 100)) {
+    levels.forEach((slider, i) => slider.value = saved[i]);
+  }
+} catch { /* Use defaults. */ }
+updateLevels();
+
+// Audio contexts start on a user gesture. Local file URLs need native playback
+// because browsers may block Web Audio access to file-based media elements.
+function connectMixer(clip) {
+  if (!window.AudioContext || location.protocol === 'file:') return;
+  try {
+    context ??= new AudioContext();
+    if (context.state === 'suspended') context.resume().catch(() => {});
+    if (gains.has(clip)) return;
+    const gain = context.createGain();
+    const source = context.createMediaElementSource(clip);
+    clip.volume = 1;
+    source.connect(gain).connect(context.destination);
+    gains.set(clip, gain);
+    updateLevels();
+  } catch { /* Keep native volume controls when Web Audio is unavailable. */ }
+}
+
+function syncSwitches() {
+  for (const [button, quick] of [[diceSwitch, sound], [musicSwitch, music]]) {
+    const state = quick.getAttribute('aria-pressed');
+    button.setAttribute('aria-pressed', state);
+    button.textContent = state === 'true' ? 'On' : 'Off';
+  }
+}
+syncSwitches();
+document.querySelector('#settings').onclick = () => mixer.showModal();
+document.querySelector('#done').onclick = () => mixer.close();
+document.querySelector('#defaults').onclick = () => {
+  levels.forEach(slider => slider.value = slider.defaultValue);
+  updateLevels();
+  saveLevels();
+};
+for (const slider of levels) {
+  slider.oninput = updateLevels;
+  slider.onchange = saveLevels;
+}
+function playDice() {
+  if (sound.getAttribute('aria-pressed') === 'true') {
+    clatter.currentTime = 0;
+    playClip(clatter, sound);
+  }
+}
+diceSwitch.onclick = () => {
+  sound.click();
+  playDice();
+};
+musicSwitch.onclick = () => music.click();
+diceLevel.addEventListener('change', playDice);
+
 function toggleSound() {
   const enabled = sound.getAttribute('aria-pressed') !== 'true';
   sound.setAttribute('aria-pressed', String(enabled));
   try { localStorage.setItem(soundKey, String(enabled)); } catch { /* Session only. */ }
-  if (!enabled && audio) {
-    audio.close().catch(() => {});
-    audio = undefined;
-  }
+  if (!enabled) clatter.pause();
 }
 
-// Short, falling notes mimic impacts. A softer bell marks the result.
-function playRoll() {
-  if (sound.getAttribute('aria-pressed') !== 'true' || !window.AudioContext) return;
-  audio ??= new AudioContext();
-  if (audio.state === 'suspended') audio.resume().catch(() => {});
-  const now = audio.currentTime;
-  for (const [offset, pitch] of [[0, 460], [.12, 370], [.21, 320], [.27, 290], [.33, 880]]) {
-    const tone = audio.createOscillator();
-    const gain = audio.createGain();
-    const start = now + offset;
-    const bell = pitch === 880;
-    const end = start + (bell ? .3 : .055);
-    tone.type = bell ? 'sine' : 'triangle';
-    tone.frequency.setValueAtTime(pitch, start);
-    if (!bell) tone.frequency.exponentialRampToValueAtTime(90, end);
-    gain.gain.setValueAtTime(bell ? .035 : .13, start);
-    gain.gain.exponentialRampToValueAtTime(.0001, end);
-    tone.connect(gain).connect(audio.destination);
-    tone.start(start);
-    tone.stop(end);
-  }
+function playClip(clip, button) {
+  connectMixer(clip);
+  clip.play().catch(error => {
+    // A quick second roll or a pause can interrupt pending playback.
+    if (error.name === 'AbortError') return;
+    button.setAttribute('aria-pressed', 'false');
+    syncSwitches();
+    statusText.textContent = button.getAttribute('aria-label') + ' unavailable';
+  });
 }
+
+music.addEventListener('click', event => {
+  const enabled = music.getAttribute('aria-pressed') !== 'true';
+  music.setAttribute('aria-pressed', String(enabled));
+  syncSwitches();
+  if (enabled) playClip(soundtrack, music);
+  else soundtrack.pause();
+  if (event.detail > 0) rollButton.focus({preventScroll: true});
+});
 
 function roll() {
   // Calculate once per action. Effects never change the result.
-  render(session.roll());
+  render(session.roll(modifier));
   tumble?.cancel();
   if (!reducedMotion.matches && die.animate) {
     tumble = die.animate([
@@ -75,13 +207,14 @@ function roll() {
       {transform: 'none'}
     ], {duration: 440, easing: 'ease-out'});
   }
-  try { playRoll(); } catch { sound.setAttribute('aria-pressed', 'false'); }
+  playDice();
 }
 
 rollButton.addEventListener('click', roll);
 die.addEventListener('click', roll);
 sound.addEventListener('click', event => {
   toggleSound();
+  syncSwitches();
   // After a pointer click, Space rolls. Keyboard users keep native button focus.
   if (event.detail > 0) rollButton.focus({preventScroll: true});
 });
@@ -93,7 +226,7 @@ clearButton.addEventListener('click', () => {
   rollButton.focus({preventScroll: true});
 });
 document.addEventListener('keydown', event => {
-  if (event.code === 'Space' && event.target === document.body) {
+  if (!mixer.open && event.code === 'Space' && event.target === document.body) {
     event.preventDefault();
     if (!event.repeat) roll();
   }

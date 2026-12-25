@@ -2,23 +2,36 @@
 
 Roll a twenty-sided crystal die against a moonlit castle backdrop. The newest result lights up in gold, and the last five rolls stay visible so you can check a streak without interrupting play.
 
-![D20 Roller showing a roll of six, a gold roll button and five recent results against a pixel-art castle landscape](docs/preview.webp)
+![D20 Roller showing a natural 20 success, a gold roll button and five recent results against a pixel-art castle landscape](docs/preview.webp)
 
 [First Light · v0.1.0](https://github.com/Drowxes/d20-roller/releases/tag/v0.1.0) · [Dice logic](dice.js) · [Tests](dice.test.js)
 
 ## Play
 
-1. Open the [v0.1.0 release](https://github.com/Drowxes/d20-roller/releases/tag/v0.1.0), choose **Source code (zip)** and extract the folder.
+1. On the branch you want to try, choose **Code → Download ZIP** and extract the folder. The earlier First Light release does not include modifiers.
 2. Open `index.html` in a modern browser. Keep the files together so the page can load the art, styles and scripts.
 3. Tap the crystal or **Roll D20**. Each roll gives a whole number from 1 to 20.
+
+### Modifiers and natural rolls · v0.2.0
+
+Use **−** and **+** to set a modifier from −20 to +20. **↺** returns it to zero.
+The crystal shows the raw die face. A **Natural 20** is an automatic success and a **Natural 1** is an automatic failure. Both skip the modifier and keep it ready for the next roll. Rolls from 2 through 19 use normal arithmetic, so 17 + 3 totals 20 without triggering automatic success.
+
+Each history entry keeps the total and calculation from that roll. Changing the
+modifier affects only future rolls. **Clear** keeps the current modifier.
+Refreshing resets it to zero.
 
 The app runs offline with no build step, accounts or external libraries.
 
 | Control | What it does |
 | --- | --- |
 | **Space** | Rolls when the page or either roll control has focus. Use **Tab** to reach other buttons and **Space** to activate them. |
-| **Sound** | Turns roll sounds on or off. Sound starts muted. The browser remembers your choice when local storage is available. |
+| **Audio Settings** | Open the gear to adjust Master Volume, Dice Sounds and Music. Drag a crystal or use the arrow keys. The browser saves all three levels when local storage is available. |
+| **Music** | Play or pause a looping 48-second fantasy instrumental. Music starts off each session. |
+| **Dice sounds** | Turns roll sounds on or off. Sound starts muted. The browser remembers your choice when local storage is available. |
 | **Clear** | Resets the die, roll count and history. Refreshing also starts a new session. |
+
+With dice sounds on, adjusting the Dice Sounds slider previews the effect without rolling. **Reset levels** restores the original mix (95% master, 90% dice, 90% music). When opening the game directly from a local file, the maximum volume is limited to the original recording level.
 
 The newest roll appears on the left. The counter includes every roll since the last reset. The interface follows your device’s reduced motion preference.
 
@@ -30,7 +43,7 @@ I built D20 Roller to learn web development and explore dice mechanics for a tac
 - [style.css](style.css) adapts the scene to desktop and mobile screens.
 - [script.js](script.js) connects each roll to the display, motion and sound.
 
-The pixel-art landscape was created with OpenAI image generation.
+The pixel-art landscape was created with OpenAI image generation. The original soundtrack and crystal roll effect were generated with OpenAI Sound.
 
 ## Test the roller
 
@@ -42,11 +55,11 @@ To test the rules with Node.js 20 or newer, run the following from the project f
 node --test dice.test.js
 ```
 
-The tests cover all 20 faces, repeated results, history order and resets.
+The tests cover all 20 faces, repeated results, history order, modifiers, natural rolls and resets.
 
 ## Roadmap
 
 - [x] Single D20, roll history, sound and mobile controls
-- [ ] Natural 1 and 20 indicators, plus roll modifiers
+- [x] Natural 1 and 20 indicators, plus roll modifiers
 - [ ] Advantage and disadvantage
 - [ ] Additional dice types and roll statistics
