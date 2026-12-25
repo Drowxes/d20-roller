@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1 (in review)
+## 0.2.0 (unreleased)
+
+- Add a modifier from −20 to +20 with a reset button.
+- Show the die face, total and calculation separately.
+- Highlight natural 1s and 20s regardless of modifiers.
+- Keep each calculation in the last five rolls.
+- Add tests for modifiers, natural rolls and invalid input.
+
+## 0.1.0
 
 - Roll a D20 by clicking the crystal, using the roll button or pressing Space.
 - Show the last five results, highlight the newest and count all rolls until Clear or refresh.

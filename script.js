@@ -5,6 +5,31 @@ const sound = document.querySelector('#sound');
 const clearButton = document.querySelector('#clear');
 const statusText = document.querySelector('output');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let modifier = 0;
+const result = document.querySelector('#result');
+const minus = document.querySelector('#minus');
+const plus = document.querySelector('#plus');
+const reset = document.querySelector('#reset');
+
+function adjust(next, event) {
+  modifier = next;
+  document.querySelector('#bonus').textContent = next > 0 ? '+' + next : next;
+  minus.disabled = next === -20;
+  plus.disabled = next === 20;
+  reset.disabled = next === 0;
+  if (event.detail > 0 || event.currentTarget.disabled) {
+    rollButton.focus({preventScroll: true});
+  }
+}
+minus.onclick = event => adjust(modifier - 1, event);
+plus.onclick = event => adjust(modifier + 1, event);
+reset.onclick = event => adjust(0, event);
+reset.disabled = true;
+
+function equation({value, modifier}) {
+  return value + (modifier < 0 ? ' − ' : ' + ') + Math.abs(modifier);
+}
+
 let tumble;
 let audio;
 
@@ -12,15 +37,29 @@ function render({ value = '?', count = 0, recent = [] } = {}) {
   document.querySelector('#number').textContent = value;
   document.querySelector('#count').textContent = count + (count === 1 ? ' roll' : ' rolls');
   clearButton.disabled = !count;
+  const latest = recent[0];
+  const special = latest?.natural ? 'Natural ' + value : '';
+  die.dataset.face = value;
+  result.textContent = latest
+    ? (special ? special + '  ·  ' : '') + equation(latest) + ' = ' + latest.total
+    : 'Roll to begin';
   const list = document.querySelector('ol');
   list.replaceChildren();
   for (let i = 0; i < 5; i++) {
     const item = document.createElement('li');
-    if (recent[i]) item.textContent = recent[i];
+    const entry = recent[i];
+    if (entry) {
+      const math = document.createElement('small');
+      math.textContent = equation(entry);
+      item.append(String(entry.total), math);
+      if (entry.natural) item.dataset.face = entry.value;
+      item.setAttribute('aria-label', (entry.natural ? 'Natural ' : '') +
+        equation(entry) + ' equals ' + entry.total);
+    }
     else item.setAttribute('aria-hidden', 'true');
     list.append(item);
   }
-  statusText.textContent = count ? 'Roll ' + count + ' landed on ' + value : 'Ready to roll';
+  statusText.textContent = count ? 'Roll ' + count + ', ' + result.textContent : 'Ready to roll';
 }
 
 // Only remember the sound setting. Storage may be blocked in private browsing.
@@ -64,7 +103,7 @@ function playRoll() {
 
 function roll() {
   // Calculate once per action. Effects never change the result.
-  render(session.roll());
+  render(session.roll(modifier));
   tumble?.cancel();
   if (!reducedMotion.matches && die.animate) {
     tumble = die.animate([
